@@ -87,6 +87,39 @@ test('capture unchanged app screens at the approved baseline sizes', async ({pag
     }
 
     await page.setViewportSize({width: 1280, height: 900})
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Network.enable')
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 1_200,
+      downloadThroughput: 1_000_000,
+      uploadThroughput: 1_000_000,
+    })
+    const loadingSearchResponse = page.waitForResponse(response => response.url().includes('/api/recipe/'))
+    await page.goto('/advanced-search', {waitUntil: 'commit'})
+    await expect(page.locator('.v-field--loading')).toBeVisible()
+    await capture(page, 'loading-search', 1280, 900, mode.label)
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1,
+    })
+    await loadingSearchResponse
+    await cdp.detach()
+
+    const emptySearchResponse = page.waitForResponse(response => {
+      const requestUrl = new URL(response.url())
+      return requestUrl.pathname.endsWith('/api/recipe/') &&
+        requestUrl.searchParams.get('query') === 'NoMatchingBaselineRecipe987654' &&
+        response.status() === 200
+    })
+    await page.goto('/advanced-search?query=NoMatchingBaselineRecipe987654')
+    const emptySearch = await emptySearchResponse
+    expect((await emptySearch.json()).count).toBe(0)
+    await expect(page.getByText('Garden Noodle Bowl', {exact: true})).toHaveCount(0)
+    await capture(page, 'empty-search', 1280, 900, mode.label)
+
     for (const [label, url, heading] of [
       ['not-found', '/ui-baseline-intentionally-missing', '404'],
       ['no-groups', '/no-group/', 'No Permissions'],
