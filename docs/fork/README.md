@@ -31,6 +31,6 @@ See [branch strategy](branch-strategy.md), [upstream sync](upstream-sync.md), an
 
 ## Repository controls
 
-`main` and `dev/modern-ui` require pull requests and the Fork CI checks. Force pushes and branch deletion are disabled for both. The repository Actions workflow token defaults to read-only permissions; only the sync PR job receives narrow write access.
+`main` and `dev/modern-ui` require pull requests and strict `application`, `docker`, and `workflow-validation` checks. Force pushes and branch deletion are disabled, administrator enforcement is enabled, and conversations must be resolved. The repository Actions workflow token defaults to read-only permissions; only the sync PR job receives narrow write access.
 
 The inherited Dependabot manifest remains enabled for version updates, and Dependabot security updates are enabled. Upstream Pages deployment remains owner-gated; the fork has no Pages site configured.

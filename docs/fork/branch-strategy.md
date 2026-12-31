@@ -4,8 +4,8 @@
 
 | Branch | Purpose | Integration policy |
 | --- | --- | --- |
-| `main` | Stable, tested production line and repository default | Pull requests only; require Fork CI; no force pushes or deletion |
-| `dev/modern-ui` | Development and integration line | Pull requests only; require Fork CI; no force pushes or deletion |
+| `main` | Stable, tested production line and repository default | Pull requests only; require `application`, `docker`, and `workflow-validation`; no force pushes or deletion |
+| `dev/modern-ui` | Development and integration line | Pull requests only; require `application`, `docker`, and `workflow-validation`; no force pushes or deletion |
 
 The Goal 00 baseline is upstream release `2.7.12` at `53a109d37087ebc96d10cb2dbcb05b62b338cd30`. Both fork branches were initially created at `b1d483b1b322296969e5083ff0cf447edb841488`, whose parent is the release tag commit. That setup commit adds only the initial sync workflow.
 
@@ -17,7 +17,7 @@ Upstream development and release branches are accessed from the `upstream` remot
 
 ## Audited branch cleanup
 
-Before cleanup, every listed fork branch had the exact same commit SHA as the identically named upstream branch. The fork had no open pull requests. The matching upstream ref preserves the complete history after each fork ref is removed.
+Before cleanup, every listed fork branch had the exact same commit SHA as the identically named upstream branch. At that audit point the fork had no open pull requests. The matching upstream ref preserves the complete history after each fork ref is removed.
 
 | Fork branch | Exact SHA shared with upstream |
 | --- | --- |
@@ -45,3 +45,14 @@ Before cleanup, every listed fork branch had the exact same commit SHA as the id
 | `tandoor-1` | `03b8e39917e54d29effb1eaea945e8ca9cc8347c` |
 
 `main` and `dev/modern-ui` were not cleanup candidates. Both were retained because they contain the fork's setup workflow commit. No unique product changes were found on the removed candidates.
+
+After the cleanup audit, Dependabot security updates were enabled. Dependabot opened six pull requests against `main` and created the following unique head branches. They remain because each is associated with an open PR and contains dependency updates not present on the same-named upstream branch:
+
+| PR | Head branch | Exact head SHA | Purpose |
+| --- | --- | --- | --- |
+| #1 | `dependabot/npm_and_yarn/vue3/cross-spawn-7.1.2` | `b12fd4e95759062a335ccbbb460a10068f5bd709` | Security/version update for `cross-spawn` |
+| #2 | `dependabot/npm_and_yarn/vue3/multi-7645978d84` | `49f0032ef17b69584801a2f0285574c39013012f` | `@intlify/shared` and `vue-i18n` updates |
+| #3 | `dependabot/npm_and_yarn/vue3/terser-5.51.4` | `9985c389adb59ee459dcf4f69b58bfa93b80509b` | `terser` update |
+| #4 | `dependabot/npm_and_yarn/vue3/vite-8.4.6` | `8c138283dfe9d6dd626c294df041eccf6c994aa8` | `vite` update |
+| #5 | `dependabot/npm_and_yarn/vue3/multi-7c4e6dce03` | `2b651ef66e4d5d872973a21876ee82c613a6964e` | `@intlify/core-base` and `vue-i18n` updates |
+| #6 | `dependabot/npm_and_yarn/vue3/multi-6c0a73ff1a` | `29e7f1b09172e1f8783dbdbe17e9fb77c19eeeee` | `brace-expansion` update |
