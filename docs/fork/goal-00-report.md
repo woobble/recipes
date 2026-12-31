@@ -47,6 +47,7 @@ The current stable release is already integrated, so an actual new-release candi
 
 ## Remaining limitations
 
+- The proposal job's checkout-auth correction is in signed commit `588e50b0b60c2fd56c771fbf296dc980f61eca26` on draft PR #7. `main` and `dev/modern-ui` remain at `41b04b77d004e7aa0145cbddbfe7e8d8d89764e8`, so their current sync workflow still cannot authenticate its candidate `git push`. The correction is not live until PR #7 can merge.
 - The 2.7.12 backend test failures leave the required `application` check red. Branch protection therefore blocks merges to both permanent branches, including the open Dependabot PRs, until tests pass. No failing check was bypassed. The failure should be resolved in a separately reviewed upstream update or targeted fix before Goal 00 can be considered fully green.
 - TypeScript diagnostics remain advisory because the unchanged upstream baseline has existing `vue-tsc` errors. The production frontend build passes.
 - No newer stable release exists beyond the integrated baseline, so a real stable-release sync PR has not yet been created or tested.
