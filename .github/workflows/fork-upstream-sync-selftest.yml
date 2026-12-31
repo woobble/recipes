@@ -3,6 +3,10 @@ name: Fork upstream sync self-test
 on:
   workflow_dispatch:
     inputs:
+      fixture_id:
+        description: Short identifier shared by retries; use a new identifier after a completed cleanup
+        required: true
+        type: string
       simulate_interruption:
         description: Stop after creating the isolated test branch and pull request
         required: false
@@ -150,13 +154,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DEV_SHA: ${{ needs.prepare.outputs.dev_sha }}
+          FIXTURE_ID: ${{ inputs.fixture_id }}
           SIMULATE_INTERRUPTION: ${{ inputs.simulate_interruption }}
         shell: bash
         run: |
           set -euo pipefail
-          base_branch='test/sync-selftest-base'
-          source_branch='test/sync-selftest-source'
-          candidate_branch='test/sync-selftest-candidate'
+          if [[ ! "$FIXTURE_ID" =~ ^[a-z0-9][a-z0-9-]{0,20}$ ]]; then
+            echo "::error::fixture_id must be 1-21 lowercase letters, digits, or hyphens and begin with a letter or digit."
+            exit 1
+          fi
+          test_prefix="test/sync-selftest-$FIXTURE_ID"
+          base_branch="$test_prefix-base"
+          source_branch="$test_prefix-source"
+          candidate_branch="$test_prefix-candidate"
           fixture_path='.fork-sync-selftest/release-fixture.txt'
           fixture_text='synthetic self-test fixture; not an upstream release'
 
@@ -350,6 +360,7 @@ jobs:
       - name: Close the test PR and delete only verified self-test refs
         env:
           GH_TOKEN: ${{ github.token }}
+          FIXTURE_ID: ${{ inputs.fixture_id }}
           PR_NUMBER: ${{ needs.propose.outputs.pr_number }}
           BASE_BRANCH: ${{ needs.propose.outputs.base_branch }}
           SOURCE_BRANCH: ${{ needs.propose.outputs.source_branch }}
@@ -360,9 +371,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$BASE_BRANCH" == 'test/sync-selftest-base' ]]
-          [[ "$SOURCE_BRANCH" == 'test/sync-selftest-source' ]]
-          [[ "$CANDIDATE_BRANCH" == 'test/sync-selftest-candidate' ]]
+          if [[ ! "$FIXTURE_ID" =~ ^[a-z0-9][a-z0-9-]{0,20}$ ]]; then
+            echo "::error::fixture_id must be 1-21 lowercase letters, digits, or hyphens and begin with a letter or digit."
+            exit 1
+          fi
+          test_prefix="test/sync-selftest-$FIXTURE_ID"
+          [[ "$BASE_BRANCH" == "$test_prefix-base" ]]
+          [[ "$SOURCE_BRANCH" == "$test_prefix-source" ]]
+          [[ "$CANDIDATE_BRANCH" == "$test_prefix-candidate" ]]
           git fetch --no-tags origin \
             "refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH" \
             "refs/heads/$SOURCE_BRANCH:refs/remotes/origin/$SOURCE_BRANCH" \
