@@ -1,0 +1,1767 @@
+{
+  "schemaVersion": 1,
+  "baseline": {
+    "branch": "dev/modern-ui",
+    "commit": "035dee3c3812b64392b699f3eaf0b3c486259e64",
+    "upstreamRelease": "2.7.12",
+    "upstreamCommit": "53a109d37087ebc96d10cb2dbcb05b62b338cd30"
+  },
+  "counts": {
+    "vueComponents": 157,
+    "byCategory": {
+      "application-shell": 1,
+      "authentication-page": 5,
+      "data-table": 1,
+      "data-table-cell": 4,
+      "dialog": 24,
+      "domain-editor": 29,
+      "input-or-form": 18,
+      "page": 23,
+      "settings-page": 11,
+      "shared-action": 2,
+      "shared-display": 39
+    }
+  },
+  "inventoryMethod": "Tracked application .vue files under vue3/src; directImportConsumers are source files with an @/components/... import. Third-party plugins can add deployment-local Vue components through the gitignored vue3/src/plugins directory.",
+  "components": [
+    {
+      "path": "vue3/src/apps/tandoor/Tandoor.vue",
+      "category": "application-shell",
+      "name": "Tandoor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/buttons/AiActionButton.vue",
+      "category": "shared-action",
+      "name": "AiActionButton",
+      "directImportConsumers": [
+        "components/inputs/PropertiesEditor.vue",
+        "components/model_editors/RecipeEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/buttons/BtnCopy.vue",
+      "category": "shared-action",
+      "name": "BtnCopy",
+      "directImportConsumers": [
+        "components/dialogs/MealPlanIcalDialog.vue",
+        "components/dialogs/RecipeShareDialog.vue",
+        "components/dialogs/ShoppingExportDialog.vue",
+        "components/model_editors/AccessTokenEditor.vue",
+        "components/model_editors/InviteLinkEditor.vue",
+        "pages/PropertyEditorPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/AddToShoppingDialog.vue",
+      "category": "dialog",
+      "name": "AddToShoppingDialog",
+      "directImportConsumers": [
+        "components/display/ShoppingListView.vue",
+        "components/inputs/RecipeContextMenu.vue",
+        "components/model_editors/MealPlanEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/AutoPlanDialog.vue",
+      "category": "dialog",
+      "name": "AutoPlanDialog",
+      "directImportConsumers": [
+        "components/display/NavigationDrawerContextMenu.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/BatchDeleteDialog.vue",
+      "category": "dialog",
+      "name": "BatchDeleteDialog",
+      "directImportConsumers": [
+        "pages/ModelListPage.vue",
+        "pages/SearchPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/BatchEditFoodDialog.vue",
+      "category": "dialog",
+      "name": "BatchEditFoodDialog",
+      "directImportConsumers": [
+        "pages/ModelListPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/BatchEditRecipeDialog.vue",
+      "category": "dialog",
+      "name": "BatchEditRecipeDialog",
+      "directImportConsumers": [
+        "pages/SearchPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/BatchEditUserSpaceDialog.vue",
+      "category": "dialog",
+      "name": "BatchEditUserSpaceDialog",
+      "directImportConsumers": [
+        "pages/ModelListPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/DeleteConfirmDialog.vue",
+      "category": "dialog",
+      "name": "DeleteConfirmDialog",
+      "directImportConsumers": [
+        "components/display/ShoppingListView.vue",
+        "components/model_editors/ModelEditorBase.vue",
+        "components/model_editors/RecipeEditor.vue",
+        "pages/IngredientEditorPage.vue",
+        "pages/ModelDeletePage.vue",
+        "pages/ModelEditPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/FdcSearchDialog.vue",
+      "category": "dialog",
+      "name": "FdcSearchDialog",
+      "directImportConsumers": [
+        "components/model_editors/FoodEditor.vue",
+        "pages/PropertyEditorPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/FreezerExpiryDialog.vue",
+      "category": "dialog",
+      "name": "FreezerExpiryDialog",
+      "directImportConsumers": [
+        "components/dialogs/PantryBookingDialog.vue",
+        "pages/InventoryBookingPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/HelpDialog.vue",
+      "category": "dialog",
+      "name": "HelpDialog",
+      "directImportConsumers": [
+        "apps/tandoor/Tandoor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/ImportTandoorDialog.vue",
+      "category": "dialog",
+      "name": "ImportTandoorDialog",
+      "directImportConsumers": [
+        "pages/RecipeViewPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/InventoryEntryLogDialog.vue",
+      "category": "dialog",
+      "name": "InventoryEntryLogDialog",
+      "directImportConsumers": [
+        "components/display/InventoryEntryTable.vue",
+        "pages/InventoryBookingPage.vue",
+        "pages/PantryPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/MealPlanIcalDialog.vue",
+      "category": "dialog",
+      "name": "MealPlanIcalDialog",
+      "directImportConsumers": [
+        "components/display/NavigationDrawerContextMenu.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/MessageListDialog.vue",
+      "category": "dialog",
+      "name": "MessageListDialog",
+      "directImportConsumers": [
+        "components/display/VSnackbarQueued.vue",
+        "components/settings/ProfileSettings.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/ModelEditDialog.vue",
+      "category": "dialog",
+      "name": "ModelEditDialog",
+      "directImportConsumers": [
+        "components/dialogs/PantryBookingDialog.vue",
+        "components/dialogs/ShoppingLineItemDialog.vue",
+        "components/display/HorizontalMealPlanWindow.vue",
+        "components/display/MealPlanCalendarItem.vue",
+        "components/display/MealPlanView.vue",
+        "components/display/PropertyView.vue",
+        "components/display/RecipeActivity.vue",
+        "components/display/ShoppingListView.vue",
+        "components/inputs/PropertiesEditor.vue",
+        "components/inputs/RecipeContextMenu.vue",
+        "components/inputs/ShoppingListSelectChip.vue",
+        "components/inputs/VModelSelect.vue",
+        "components/model_editors/FoodEditor.vue",
+        "components/model_editors/SupermarketEditor.vue",
+        "components/settings/ApiSettings.vue",
+        "pages/BooksPage.vue",
+        "pages/IngredientEditorPage.vue",
+        "pages/InventoryBookingPage.vue",
+        "pages/ModelListPage.vue",
+        "pages/PropertyEditorPage.vue",
+        "pages/WelcomePage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/ModelMergeDialog.vue",
+      "category": "dialog",
+      "name": "ModelMergeDialog",
+      "directImportConsumers": [
+        "pages/IngredientEditorPage.vue",
+        "pages/ModelDeletePage.vue",
+        "pages/ModelListPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/PantryBookingDialog.vue",
+      "category": "dialog",
+      "name": "PantryBookingDialog",
+      "directImportConsumers": [
+        "components/display/InventoryEntryTable.vue",
+        "components/inputs/RecipeContextMenu.vue",
+        "pages/PantryPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/RecipeScalingDialog.vue",
+      "category": "dialog",
+      "name": "RecipeScalingDialog",
+      "directImportConsumers": [
+        "components/display/RecipeView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/RecipeShareDialog.vue",
+      "category": "dialog",
+      "name": "RecipeShareDialog",
+      "directImportConsumers": [
+        "components/inputs/RecipeContextMenu.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/ShoppingExportDialog.vue",
+      "category": "dialog",
+      "name": "ShoppingExportDialog",
+      "directImportConsumers": [
+        "components/display/ShoppingListView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/ShoppingLineItemDialog.vue",
+      "category": "dialog",
+      "name": "ShoppingLineItemDialog",
+      "directImportConsumers": [
+        "components/display/ShoppingLineItem.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/StepIngredientSorterDialog.vue",
+      "category": "dialog",
+      "name": "StepIngredientSorterDialog",
+      "directImportConsumers": [
+        "components/inputs/StepEditor.vue",
+        "pages/RecipeImportPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/SyncDialog.vue",
+      "category": "dialog",
+      "name": "SyncDialog",
+      "directImportConsumers": [
+        "pages/ModelListPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/dialogs/VClosableCardTitle.vue",
+      "category": "dialog",
+      "name": "VClosableCardTitle",
+      "directImportConsumers": [
+        "components/dialogs/AddToShoppingDialog.vue",
+        "components/dialogs/AutoPlanDialog.vue",
+        "components/dialogs/BatchDeleteDialog.vue",
+        "components/dialogs/BatchEditFoodDialog.vue",
+        "components/dialogs/BatchEditRecipeDialog.vue",
+        "components/dialogs/BatchEditUserSpaceDialog.vue",
+        "components/dialogs/FdcSearchDialog.vue",
+        "components/dialogs/FreezerExpiryDialog.vue",
+        "components/dialogs/HelpDialog.vue",
+        "components/dialogs/ImportTandoorDialog.vue",
+        "components/dialogs/InventoryEntryLogDialog.vue",
+        "components/dialogs/MealPlanIcalDialog.vue",
+        "components/dialogs/ModelMergeDialog.vue",
+        "components/dialogs/PantryBookingDialog.vue",
+        "components/dialogs/RecipeScalingDialog.vue",
+        "components/dialogs/RecipeShareDialog.vue",
+        "components/dialogs/ShoppingExportDialog.vue",
+        "components/dialogs/ShoppingLineItemDialog.vue",
+        "components/dialogs/StepIngredientSorterDialog.vue",
+        "components/dialogs/SyncDialog.vue",
+        "components/display/PropertyView.vue",
+        "components/inputs/GlobalSearchDialog.vue",
+        "components/inputs/LanguageSelect.vue",
+        "components/inputs/NumberScalerDialog.vue",
+        "components/inputs/StepEditor.vue",
+        "components/model_editors/ModelEditorBase.vue",
+        "components/tables/InventoryEntryLogTable.vue",
+        "pages/InventoryBookingPage.vue",
+        "pages/PropertyEditorPage.vue",
+        "pages/RecipeImportPage.vue",
+        "pages/SearchPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/BookEntryCard.vue",
+      "category": "shared-display",
+      "name": "BookEntryCard",
+      "directImportConsumers": [
+        "pages/BookViewPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/ClosableHelpAlert.vue",
+      "category": "shared-display",
+      "name": "ClosableHelpAlert",
+      "directImportConsumers": [
+        "components/dialogs/PantryBookingDialog.vue",
+        "components/model_editors/MealPlanEditor.vue",
+        "components/model_editors/RecipeEditor.vue",
+        "components/settings/MealPlanSettings.vue",
+        "components/settings/ShoppingSettings.vue",
+        "pages/IngredientEditorPage.vue",
+        "pages/InventoryBookingPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/DatabaseLinkCol.vue",
+      "category": "shared-display",
+      "name": "DatabaseLinkCol",
+      "directImportConsumers": [
+        "components/settings/ApiSettings.vue",
+        "pages/DatabasePage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/DatabaseModelCol.vue",
+      "category": "shared-display",
+      "name": "DatabaseModelCol",
+      "directImportConsumers": [
+        "components/model_editors/HouseholdEditor.vue",
+        "pages/DatabasePage.vue",
+        "pages/HouseholdPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/ExternalRecipeViewer.vue",
+      "category": "shared-display",
+      "name": "ExternalRecipeViewer",
+      "directImportConsumers": [
+        "components/display/RecipeView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/HelpView.vue",
+      "category": "shared-display",
+      "name": "HelpView",
+      "directImportConsumers": [
+        "components/dialogs/HelpDialog.vue",
+        "components/inputs/LanguageSelect.vue",
+        "pages/HelpPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/HorizontalMealPlanWindow.vue",
+      "category": "shared-display",
+      "name": "HorizontalMealPlanWindow",
+      "directImportConsumers": [
+        "pages/StartPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/HorizontalRecipeWindow.vue",
+      "category": "shared-display",
+      "name": "HorizontalRecipeWindow",
+      "directImportConsumers": [
+        "pages/StartPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/ImportLogViewer.vue",
+      "category": "shared-display",
+      "name": "ImportLogViewer",
+      "directImportConsumers": [
+        "pages/RecipeImportPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/IngredientString.vue",
+      "category": "shared-display",
+      "name": "IngredientString",
+      "directImportConsumers": [
+        "components/inputs/StepEditor.vue",
+        "components/inputs/StepMarkdownEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/IngredientsTable.vue",
+      "category": "shared-display",
+      "name": "IngredientsTable",
+      "directImportConsumers": [
+        "components/display/BookEntryCard.vue",
+        "components/display/StepView.vue",
+        "components/display/StepsOverview.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/IngredientsTableRow.vue",
+      "category": "shared-display",
+      "name": "IngredientsTableRow",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/display/Instructions.vue",
+      "category": "shared-display",
+      "name": "Instructions",
+      "directImportConsumers": [
+        "components/display/StepView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/InventoryEntryTable.vue",
+      "category": "shared-display",
+      "name": "InventoryEntryTable",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/display/KeywordsBar.vue",
+      "category": "shared-display",
+      "name": "KeywordsBar",
+      "directImportConsumers": [
+        "components/display/BookEntryCard.vue",
+        "components/display/RecipeCard.vue",
+        "components/display/RecipeView.vue",
+        "pages/SearchPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/MealPlanCalendarHeader.vue",
+      "category": "shared-display",
+      "name": "MealPlanCalendarHeader",
+      "directImportConsumers": [
+        "components/display/MealPlanView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/MealPlanCalendarItem.vue",
+      "category": "shared-display",
+      "name": "MealPlanCalendarItem",
+      "directImportConsumers": [
+        "components/display/MealPlanView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/MealPlanView.vue",
+      "category": "shared-display",
+      "name": "MealPlanView",
+      "directImportConsumers": [
+        "pages/MealPlanPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/MenuUserInfo.vue",
+      "category": "shared-display",
+      "name": "MenuUserInfo",
+      "directImportConsumers": [
+        "apps/tandoor/Tandoor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/NavigationDrawerContextMenu.vue",
+      "category": "shared-display",
+      "name": "NavigationDrawerContextMenu",
+      "directImportConsumers": [
+        "apps/tandoor/Tandoor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/PluralName.vue",
+      "category": "shared-display",
+      "name": "PluralName",
+      "directImportConsumers": [
+        "components/display/Instructions.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/PrivateRecipeBadge.vue",
+      "category": "shared-display",
+      "name": "PrivateRecipeBadge",
+      "directImportConsumers": [
+        "components/display/RecipeCard.vue",
+        "components/display/RecipeView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/ProductTourCard.vue",
+      "category": "shared-display",
+      "name": "ProductTourCard",
+      "directImportConsumers": [
+        "pages/StartPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/PropertyView.vue",
+      "category": "shared-display",
+      "name": "PropertyView",
+      "directImportConsumers": [
+        "components/display/RecipeView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/RandomIcon.vue",
+      "category": "shared-display",
+      "name": "RandomIcon",
+      "directImportConsumers": [
+        "pages/SearchPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/RecipeActivity.vue",
+      "category": "shared-display",
+      "name": "RecipeActivity",
+      "directImportConsumers": [
+        "components/display/RecipeView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/RecipeCard.vue",
+      "category": "shared-display",
+      "name": "RecipeCard",
+      "directImportConsumers": [
+        "components/display/HorizontalRecipeWindow.vue",
+        "components/model_editors/MealPlanEditor.vue",
+        "pages/SearchPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/RecipeImage.vue",
+      "category": "shared-display",
+      "name": "RecipeImage",
+      "directImportConsumers": [
+        "components/display/BookEntryCard.vue",
+        "components/display/MealPlanCalendarItem.vue",
+        "components/display/RecipeCard.vue",
+        "components/display/RecipeView.vue",
+        "pages/BookViewPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/RecipeView.vue",
+      "category": "shared-display",
+      "name": "RecipeView",
+      "directImportConsumers": [
+        "pages/RecipeViewPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/ScalableNumber.vue",
+      "category": "shared-display",
+      "name": "ScalableNumber",
+      "directImportConsumers": [
+        "components/display/Instructions.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/ShoppingLineItem.vue",
+      "category": "shared-display",
+      "name": "ShoppingLineItem",
+      "directImportConsumers": [
+        "components/display/ShoppingListView.vue",
+        "components/model_editors/MealPlanEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/ShoppingListView.vue",
+      "category": "shared-display",
+      "name": "ShoppingListView",
+      "directImportConsumers": [
+        "components/model_editors/MealPlanEditor.vue",
+        "pages/ShoppingListPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/ShoppingListsBar.vue",
+      "category": "shared-display",
+      "name": "ShoppingListsBar",
+      "directImportConsumers": [
+        "components/dialogs/ShoppingLineItemDialog.vue",
+        "components/display/ShoppingLineItem.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/SpaceLimitsInfo.vue",
+      "category": "shared-display",
+      "name": "SpaceLimitsInfo",
+      "directImportConsumers": [
+        "components/model_editors/SpaceEditor.vue",
+        "components/settings/SpaceSettings.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/StepView.vue",
+      "category": "shared-display",
+      "name": "StepView",
+      "directImportConsumers": [
+        "components/display/RecipeView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/StepsOverview.vue",
+      "category": "shared-display",
+      "name": "StepsOverview",
+      "directImportConsumers": [
+        "components/display/RecipeView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/ThankYouNote.vue",
+      "category": "shared-display",
+      "name": "ThankYouNote",
+      "directImportConsumers": [
+        "components/settings/ProfileSettings.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/Timer.vue",
+      "category": "shared-display",
+      "name": "Timer",
+      "directImportConsumers": [
+        "components/display/StepView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/display/VSnackbarQueued.vue",
+      "category": "shared-display",
+      "name": "VSnackbarQueued",
+      "directImportConsumers": [
+        "apps/tandoor/Tandoor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/BaseUnitSelect.vue",
+      "category": "input-or-form",
+      "name": "BaseUnitSelect",
+      "directImportConsumers": [
+        "components/model_editors/UnitEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/CategorySelectChip.vue",
+      "category": "input-or-form",
+      "name": "CategorySelectChip",
+      "directImportConsumers": [
+        "components/display/ShoppingListView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/GlobalSearchDialog.vue",
+      "category": "input-or-form",
+      "name": "GlobalSearchDialog",
+      "directImportConsumers": [
+        "apps/tandoor/Tandoor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/HierarchyEditor.vue",
+      "category": "input-or-form",
+      "name": "HierarchyEditor",
+      "directImportConsumers": [
+        "components/model_editors/FoodEditor.vue",
+        "components/model_editors/KeywordEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/LanguageSelect.vue",
+      "category": "input-or-form",
+      "name": "LanguageSelect",
+      "directImportConsumers": [
+        "components/settings/CosmeticSettings.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/ModelSelect.vue",
+      "category": "input-or-form",
+      "name": "ModelSelect",
+      "directImportConsumers": [
+        "components/dialogs/AddToShoppingDialog.vue",
+        "components/dialogs/AutoPlanDialog.vue",
+        "components/dialogs/BatchEditFoodDialog.vue",
+        "components/dialogs/BatchEditRecipeDialog.vue",
+        "components/dialogs/ModelMergeDialog.vue",
+        "components/dialogs/PantryBookingDialog.vue",
+        "components/dialogs/ShoppingLineItemDialog.vue",
+        "components/display/RecipeView.vue",
+        "components/display/ShoppingListView.vue",
+        "components/inputs/HierarchyEditor.vue",
+        "components/inputs/PropertiesEditor.vue",
+        "components/inputs/StepEditor.vue",
+        "components/model_editors/FoodEditor.vue",
+        "components/model_editors/InventoryLocationEditor.vue",
+        "components/model_editors/InviteLinkEditor.vue",
+        "components/model_editors/MealPlanEditor.vue",
+        "components/model_editors/PropertyEditor.vue",
+        "components/model_editors/RecipeBookEditor.vue",
+        "components/model_editors/RecipeEditor.vue",
+        "components/model_editors/ShoppingListEditor.vue",
+        "components/model_editors/ShoppingListEntryEditor.vue",
+        "components/model_editors/SpaceEditor.vue",
+        "components/model_editors/SyncEditor.vue",
+        "components/model_editors/UnitConversionEditor.vue",
+        "components/model_editors/UserSpaceEditor.vue",
+        "components/settings/ExportDataSettings.vue",
+        "components/settings/MealPlanSettings.vue",
+        "components/settings/SearchSettings.vue",
+        "components/settings/ShoppingSettings.vue",
+        "pages/IngredientEditorPage.vue",
+        "pages/InventoryBookingPage.vue",
+        "pages/PantryPage.vue",
+        "pages/PropertyEditorPage.vue",
+        "pages/RecipeImportPage.vue",
+        "pages/SearchPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/ModelSelectVuetify.vue",
+      "category": "input-or-form",
+      "name": "ModelSelectVuetify",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/inputs/NumberScalerDialog.vue",
+      "category": "input-or-form",
+      "name": "NumberScalerDialog",
+      "directImportConsumers": [
+        "components/display/IngredientsTable.vue",
+        "components/display/RecipeView.vue",
+        "components/display/ShoppingListView.vue",
+        "components/model_editors/RecipeEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/PropertiesEditor.vue",
+      "category": "input-or-form",
+      "name": "PropertiesEditor",
+      "directImportConsumers": [
+        "components/model_editors/FoodEditor.vue",
+        "components/model_editors/RecipeEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/RatingField.vue",
+      "category": "input-or-form",
+      "name": "RatingField",
+      "directImportConsumers": [
+        "pages/SearchPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/RecipeContextMenu.vue",
+      "category": "input-or-form",
+      "name": "RecipeContextMenu",
+      "directImportConsumers": [
+        "components/display/RecipeCard.vue",
+        "components/display/RecipeView.vue",
+        "pages/SearchPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/ShoppingListEntryInput.vue",
+      "category": "input-or-form",
+      "name": "ShoppingListEntryInput",
+      "directImportConsumers": [
+        "components/display/ShoppingListView.vue",
+        "components/model_editors/MealPlanEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/ShoppingListSelectChip.vue",
+      "category": "input-or-form",
+      "name": "ShoppingListSelectChip",
+      "directImportConsumers": [
+        "components/display/ShoppingListView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/StepEditor.vue",
+      "category": "input-or-form",
+      "name": "StepEditor",
+      "directImportConsumers": [
+        "components/model_editors/RecipeEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/StepMarkdownEditor.vue",
+      "category": "input-or-form",
+      "name": "StepMarkdownEditor",
+      "directImportConsumers": [
+        "components/inputs/StepEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/UserFileField.vue",
+      "category": "input-or-form",
+      "name": "UserFileField",
+      "directImportConsumers": [
+        "components/model_editors/SpaceEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/UserGroupInput.vue",
+      "category": "input-or-form",
+      "name": "UserGroupInput",
+      "directImportConsumers": [
+        "components/model_editors/InviteLinkEditor.vue",
+        "components/model_editors/UserSpaceEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/inputs/VModelSelect.vue",
+      "category": "input-or-form",
+      "name": "VModelSelect",
+      "directImportConsumers": [
+        "components/dialogs/AddToShoppingDialog.vue",
+        "components/dialogs/AutoPlanDialog.vue",
+        "components/dialogs/BatchEditFoodDialog.vue",
+        "components/dialogs/BatchEditRecipeDialog.vue",
+        "components/dialogs/BatchEditUserSpaceDialog.vue",
+        "components/dialogs/ModelMergeDialog.vue",
+        "components/dialogs/PantryBookingDialog.vue",
+        "components/dialogs/ShoppingLineItemDialog.vue",
+        "components/display/RecipeView.vue",
+        "components/display/ShoppingListView.vue",
+        "components/inputs/HierarchyEditor.vue",
+        "components/inputs/PropertiesEditor.vue",
+        "components/inputs/StepEditor.vue",
+        "components/model_editors/FoodEditor.vue",
+        "components/model_editors/InventoryLocationEditor.vue",
+        "components/model_editors/InviteLinkEditor.vue",
+        "components/model_editors/MealPlanEditor.vue",
+        "components/model_editors/PropertyEditor.vue",
+        "components/model_editors/RecipeBookEditor.vue",
+        "components/model_editors/RecipeEditor.vue",
+        "components/model_editors/ShoppingListEntryEditor.vue",
+        "components/model_editors/SpaceEditor.vue",
+        "components/model_editors/SyncEditor.vue",
+        "components/model_editors/UnitConversionEditor.vue",
+        "components/model_editors/UserSpaceEditor.vue",
+        "components/settings/ExportDataSettings.vue",
+        "components/settings/MealPlanSettings.vue",
+        "components/settings/SearchSettings.vue",
+        "pages/IngredientEditorPage.vue",
+        "pages/InventoryBookingPage.vue",
+        "pages/PantryPage.vue",
+        "pages/PropertyEditorPage.vue",
+        "pages/RecipeImportPage.vue",
+        "pages/SearchPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/model_editors/AccessTokenEditor.vue",
+      "category": "domain-editor",
+      "name": "AccessTokenEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/AiProviderEditor.vue",
+      "category": "domain-editor",
+      "name": "AiProviderEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/AutomationEditor.vue",
+      "category": "domain-editor",
+      "name": "AutomationEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/ConnectorConfigEditor.vue",
+      "category": "domain-editor",
+      "name": "ConnectorConfigEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/CookLogEditor.vue",
+      "category": "domain-editor",
+      "name": "CookLogEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/CustomFilterEditor.vue",
+      "category": "domain-editor",
+      "name": "CustomFilterEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/FoodEditor.vue",
+      "category": "domain-editor",
+      "name": "FoodEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/HouseholdEditor.vue",
+      "category": "domain-editor",
+      "name": "HouseholdEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/InventoryLocationEditor.vue",
+      "category": "domain-editor",
+      "name": "InventoryLocationEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/InviteLinkEditor.vue",
+      "category": "domain-editor",
+      "name": "InviteLinkEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/KeywordEditor.vue",
+      "category": "domain-editor",
+      "name": "KeywordEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/MealPlanEditor.vue",
+      "category": "domain-editor",
+      "name": "MealPlanEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/MealTypeEditor.vue",
+      "category": "domain-editor",
+      "name": "MealTypeEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/ModelEditorBase.vue",
+      "category": "domain-editor",
+      "name": "ModelEditorBase",
+      "directImportConsumers": [
+        "components/model_editors/AccessTokenEditor.vue",
+        "components/model_editors/AiProviderEditor.vue",
+        "components/model_editors/AutomationEditor.vue",
+        "components/model_editors/ConnectorConfigEditor.vue",
+        "components/model_editors/CookLogEditor.vue",
+        "components/model_editors/CustomFilterEditor.vue",
+        "components/model_editors/FoodEditor.vue",
+        "components/model_editors/HouseholdEditor.vue",
+        "components/model_editors/InventoryLocationEditor.vue",
+        "components/model_editors/InviteLinkEditor.vue",
+        "components/model_editors/KeywordEditor.vue",
+        "components/model_editors/MealPlanEditor.vue",
+        "components/model_editors/MealTypeEditor.vue",
+        "components/model_editors/PropertyEditor.vue",
+        "components/model_editors/PropertyTypeEditor.vue",
+        "components/model_editors/RecipeBookEditor.vue",
+        "components/model_editors/RecipeEditor.vue",
+        "components/model_editors/ShoppingListEditor.vue",
+        "components/model_editors/ShoppingListEntryEditor.vue",
+        "components/model_editors/SpaceEditor.vue",
+        "components/model_editors/StorageEditor.vue",
+        "components/model_editors/SupermarketCategoryEditor.vue",
+        "components/model_editors/SupermarketEditor.vue",
+        "components/model_editors/SyncEditor.vue",
+        "components/model_editors/UnitConversionEditor.vue",
+        "components/model_editors/UnitEditor.vue",
+        "components/model_editors/UserFileEditor.vue",
+        "components/model_editors/UserSpaceEditor.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/model_editors/PropertyEditor.vue",
+      "category": "domain-editor",
+      "name": "PropertyEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/PropertyTypeEditor.vue",
+      "category": "domain-editor",
+      "name": "PropertyTypeEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/RecipeBookEditor.vue",
+      "category": "domain-editor",
+      "name": "RecipeBookEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/RecipeEditor.vue",
+      "category": "domain-editor",
+      "name": "RecipeEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/ShoppingListEditor.vue",
+      "category": "domain-editor",
+      "name": "ShoppingListEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/ShoppingListEntryEditor.vue",
+      "category": "domain-editor",
+      "name": "ShoppingListEntryEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/SpaceEditor.vue",
+      "category": "domain-editor",
+      "name": "SpaceEditor",
+      "directImportConsumers": [
+        "components/settings/SpaceSettings.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/model_editors/StorageEditor.vue",
+      "category": "domain-editor",
+      "name": "StorageEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/SupermarketCategoryEditor.vue",
+      "category": "domain-editor",
+      "name": "SupermarketCategoryEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/SupermarketEditor.vue",
+      "category": "domain-editor",
+      "name": "SupermarketEditor",
+      "directImportConsumers": [
+        "components/display/ShoppingListView.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/model_editors/SyncEditor.vue",
+      "category": "domain-editor",
+      "name": "SyncEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/UnitConversionEditor.vue",
+      "category": "domain-editor",
+      "name": "UnitConversionEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/UnitEditor.vue",
+      "category": "domain-editor",
+      "name": "UnitEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/UserFileEditor.vue",
+      "category": "domain-editor",
+      "name": "UserFileEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_editors/UserSpaceEditor.vue",
+      "category": "domain-editor",
+      "name": "UserSpaceEditor",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_list/cells/BoolCell.vue",
+      "category": "data-table-cell",
+      "name": "BoolCell",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_list/cells/ColorCell.vue",
+      "category": "data-table-cell",
+      "name": "ColorCell",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_list/cells/DateCell.vue",
+      "category": "data-table-cell",
+      "name": "DateCell",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/model_list/cells/PluralCell.vue",
+      "category": "data-table-cell",
+      "name": "PluralCell",
+      "directImportConsumers": []
+    },
+    {
+      "path": "vue3/src/components/settings/AccountSettings.vue",
+      "category": "settings-page",
+      "name": "AccountSettings",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/components/settings/ApiSettings.vue",
+      "category": "settings-page",
+      "name": "ApiSettings",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/components/settings/CosmeticSettings.vue",
+      "category": "settings-page",
+      "name": "CosmeticSettings",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/components/settings/ExportDataSettings.vue",
+      "category": "settings-page",
+      "name": "ExportDataSettings",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/components/settings/MealPlanDeviceSettings.vue",
+      "category": "settings-page",
+      "name": "MealPlanDeviceSettings",
+      "directImportConsumers": [
+        "components/display/NavigationDrawerContextMenu.vue",
+        "components/settings/MealPlanSettings.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/settings/MealPlanSettings.vue",
+      "category": "settings-page",
+      "name": "MealPlanSettings",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/components/settings/OpenDataImportSettings.vue",
+      "category": "settings-page",
+      "name": "OpenDataImportSettings",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts",
+        "pages/WelcomePage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/components/settings/ProfileSettings.vue",
+      "category": "settings-page",
+      "name": "ProfileSettings",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/components/settings/SearchSettings.vue",
+      "category": "settings-page",
+      "name": "SearchSettings",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/components/settings/ShoppingSettings.vue",
+      "category": "settings-page",
+      "name": "ShoppingSettings",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/components/settings/SpaceSettings.vue",
+      "category": "settings-page",
+      "name": "SpaceSettings",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/components/tables/InventoryEntryLogTable.vue",
+      "category": "data-table",
+      "name": "InventoryEntryLogTable",
+      "directImportConsumers": [
+        "components/dialogs/InventoryEntryLogDialog.vue",
+        "pages/InventoryBookingPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/404Page.vue",
+      "category": "page",
+      "name": "404Page",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/BookViewPage.vue",
+      "category": "page",
+      "name": "BookViewPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/BooksPage.vue",
+      "category": "page",
+      "name": "BooksPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/DatabasePage.vue",
+      "category": "page",
+      "name": "DatabasePage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/HelpPage.vue",
+      "category": "page",
+      "name": "HelpPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/HouseholdPage.vue",
+      "category": "page",
+      "name": "HouseholdPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/IngredientEditorPage.vue",
+      "category": "page",
+      "name": "IngredientEditorPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/InventoryBookingPage.vue",
+      "category": "page",
+      "name": "InventoryBookingPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/MealPlanPage.vue",
+      "category": "page",
+      "name": "MealPlanPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/ModelDeletePage.vue",
+      "category": "page",
+      "name": "ModelDeletePage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/ModelEditPage.vue",
+      "category": "page",
+      "name": "ModelEditPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/ModelListPage.vue",
+      "category": "page",
+      "name": "ModelListPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/PantryPage.vue",
+      "category": "page",
+      "name": "PantryPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/PropertyEditorPage.vue",
+      "category": "page",
+      "name": "PropertyEditorPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/RecipeImportPage.vue",
+      "category": "page",
+      "name": "RecipeImportPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/RecipeViewPage.vue",
+      "category": "page",
+      "name": "RecipeViewPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/SearchPage.vue",
+      "category": "page",
+      "name": "SearchPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts",
+        "pages/StartPage.vue"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/SettingsPage.vue",
+      "category": "page",
+      "name": "SettingsPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/ShoppingListPage.vue",
+      "category": "page",
+      "name": "ShoppingListPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/SpaceSetupPage.vue",
+      "category": "page",
+      "name": "SpaceSetupPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/StartPage.vue",
+      "category": "page",
+      "name": "StartPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/TestPage.vue",
+      "category": "page",
+      "name": "TestPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/WelcomePage.vue",
+      "category": "page",
+      "name": "WelcomePage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/account/EmailConfirmPage.vue",
+      "category": "authentication-page",
+      "name": "EmailConfirmPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/account/LoginPage.vue",
+      "category": "authentication-page",
+      "name": "LoginPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/account/PasswordResetPage.vue",
+      "category": "authentication-page",
+      "name": "PasswordResetPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/account/SignUpPage.vue",
+      "category": "authentication-page",
+      "name": "SignUpPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    },
+    {
+      "path": "vue3/src/pages/account/SocialSignupPage.vue",
+      "category": "authentication-page",
+      "name": "SocialSignupPage",
+      "directImportConsumers": [
+        "apps/tandoor/main.ts"
+      ]
+    }
+  ],
+  "importantSharedComponentContracts": {
+    "vue3/src/apps/tandoor/Tandoor.vue": {
+      "role": "shared application shell and global route outlet",
+      "props": [],
+      "emits": [],
+      "slots": [
+        "router-view (route outlet)"
+      ],
+      "storeDependencies": [
+        "UserPreferenceStore"
+      ],
+      "apiDependencies": [
+        "AuthenticationCurrentSessionApi.allauthClientV1AuthSessionDelete"
+      ],
+      "otherDependencies": [
+        "useNavigation",
+        "Vuetify useDisplay",
+        "Vue Router",
+        "Vue I18n",
+        "useTitle"
+      ],
+      "conditions": [
+        "authenticated versus unauthenticated top bar",
+        "print mode hides global navigation",
+        "lgAndUp selects desktop drawer; smaller widths select bottom navigation",
+        "space/user navigation logo and color preferences",
+        "space limit and hosted banners",
+        "plugin nav collections are rendered by returned dynamic components"
+      ],
+      "styling": [
+        "global unscoped theme-specific styles in the component",
+        "many Vue and Vuetify selectors, including library dark-mode adapters"
+      ],
+      "upstreamConflictRisk": "very high: upstream changes the main shell, route outlet, responsive navigation and app-wide styling here."
+    },
+    "vue3/src/pages/SettingsPage.vue": {
+      "role": "settings parent layout and plugin settings mount point",
+      "props": [],
+      "emits": [],
+      "slots": [
+        "router-view (nested settings routes)"
+      ],
+      "storeDependencies": [],
+      "apiDependencies": [],
+      "otherDependencies": [
+        "useDjangoUrls",
+        "TANDOOR_PLUGINS"
+      ],
+      "conditions": [
+        "registered plugin settingsComponent instances are mounted",
+        "plugin settingRoutes are registered as nested routes"
+      ],
+      "styling": [
+        "scoped styles; Vuetify responsive two-column grid"
+      ],
+      "upstreamConflictRisk": "high: upstream settings entries and plugins converge here."
+    },
+    "vue3/src/pages/DatabasePage.vue": {
+      "role": "database/admin domain index and plugin page mount point",
+      "props": [],
+      "emits": [],
+      "slots": [],
+      "storeDependencies": [
+        "UserPreferenceStore"
+      ],
+      "apiDependencies": [],
+      "otherDependencies": [
+        "TANDOOR_PLUGINS",
+        "DatabaseModelCol",
+        "DatabaseLinkCol"
+      ],
+      "conditions": [
+        "AI section is shown only when activeSpace.aiEnabled",
+        "plugin databasePageComponent instances are mounted"
+      ],
+      "styling": [
+        "Vuetify grid and cards; no local style block"
+      ],
+      "upstreamConflictRisk": "high: upstream may add a new domain card, model or plugin mount."
+    },
+    "vue3/src/components/display/RecipeCard.vue": {
+      "role": "reusable recipe result/card presentation used by search, scrollers and meal-plan editing",
+      "props": [
+        "recipe: Recipe | RecipeOverview (required)",
+        "loading?: boolean",
+        "showKeywords?: boolean (default true)",
+        "show_description?: boolean",
+        "height?: string (default 15vh)",
+        "linkTarget?: string (default empty)",
+        "showMenu?: boolean (default true)",
+        "servings?: number"
+      ],
+      "emits": [],
+      "slots": [],
+      "storeDependencies": [],
+      "apiDependencies": [],
+      "otherDependencies": [
+        "Vue Router",
+        "RecipeImage",
+        "KeywordsBar",
+        "RecipeContextMenu",
+        "PrivateRecipeBadge"
+      ],
+      "conditions": [
+        "loading selects skeleton",
+        "showKeywords and showMenu control card details/actions",
+        "servings is forwarded as a recipe route query",
+        "linkTarget opens the resolved recipe route in a new tab"
+      ],
+      "styling": [
+        "local scoped text truncation",
+        "Vuetify and Bootstrap utility classes"
+      ],
+      "upstreamConflictRisk": "high: a small presentation change propagates to search, homepage scrollers and meal-plan editor."
+    },
+    "vue3/src/components/display/RecipeImage.vue": {
+      "role": "shared recipe image/fallback renderer",
+      "props": [
+        "recipe?: Recipe | RecipeOverview",
+        "height?: string",
+        "width?: string",
+        "cover?: boolean (default true)",
+        "rounded?: boolean|string (default false)"
+      ],
+      "emits": [],
+      "slots": [
+        "overlay"
+      ],
+      "storeDependencies": [],
+      "apiDependencies": [],
+      "otherDependencies": [
+        "generated Recipe and RecipeOverview models",
+        "recipe_no_image.svg"
+      ],
+      "conditions": [
+        "uses recipe.image when present; otherwise uses bundled placeholder"
+      ],
+      "styling": [
+        "Vuetify VImg props; no local style rules"
+      ],
+      "upstreamConflictRisk": "high: shared image sizing, placeholder and alt text affect multiple pages."
+    },
+    "vue3/src/components/display/RecipeView.vue": {
+      "role": "shared recipe detail and cooking experience",
+      "props": [
+        "servings?: number"
+      ],
+      "emits": [
+        "update:modelValue (defineModel<Recipe>)"
+      ],
+      "slots": [],
+      "storeDependencies": [
+        "UserPreferenceStore",
+        "MessageStore"
+      ],
+      "apiDependencies": [
+        "ApiApi.apiRecipeUpdate",
+        "useFileApi.doAiImport"
+      ],
+      "otherDependencies": [
+        "StepsOverview",
+        "StepView",
+        "RecipeScalingDialog",
+        "PropertyView",
+        "RecipeActivity",
+        "ExternalRecipeViewer",
+        "useWakeLock",
+        "Luxon"
+      ],
+      "conditions": [
+        "mobile and desktop recipe headers differ",
+        "print mode changes cards and hides some controls",
+        "comments depend on user preference",
+        "external recipe conversion depends on active space AI setting",
+        "servings factor scales ingredient display"
+      ],
+      "styling": [
+        "Vuetify layout utilities; parent route wraps in print-aware VDefaultsProvider"
+      ],
+      "upstreamConflictRisk": "very high: shared route view contains cooking, serving scaling, print, recipe metadata, nutrition/property and comment behavior."
+    },
+    "vue3/src/components/inputs/GlobalSearchDialog.vue": {
+      "role": "global quick-search dialog and keyboard entry point",
+      "props": [],
+      "emits": [],
+      "slots": [
+        "activator"
+      ],
+      "storeDependencies": [
+        "MessageStore"
+      ],
+      "apiDependencies": [
+        "ApiApi.apiRecipeFlatList",
+        "ApiApi.apiRecipeList"
+      ],
+      "otherDependencies": [
+        "useDebouncedSearch",
+        "Vue Router",
+        "Vuetify useDisplay",
+        "VClosableCardTitle"
+      ],
+      "conditions": [
+        "Ctrl+K opens dialog",
+        "mobile activator is icon-only; larger screens show Search and shortcut hint",
+        "advanced search navigates to SearchPage"
+      ],
+      "styling": [
+        "Vuetify dialog, responsive fullscreen mode on mobile"
+      ],
+      "upstreamConflictRisk": "high: shared global entry, keyboard behavior and search result routing."
+    },
+    "vue3/src/components/display/MealPlanView.vue": {
+      "role": "meal calendar, create dialog and drag/drop surface",
+      "props": [],
+      "emits": [],
+      "slots": [],
+      "storeDependencies": [
+        "MealPlanStore",
+        "UserPreferenceStore"
+      ],
+      "apiDependencies": [
+        "MealPlanStore API actions"
+      ],
+      "otherDependencies": [
+        "vue-simple-calendar",
+        "MealPlanCalendarHeader",
+        "MealPlanCalendarItem",
+        "ModelEditDialog",
+        "Luxon"
+      ],
+      "conditions": [
+        "calendar period and starting weekday use device settings",
+        "calendar item details use lgAndUp",
+        "Ctrl+drag copies a plan; normal drag updates its date"
+      ],
+      "styling": [
+        "vue-simple-calendar default CSS with local/global light/dark theme overrides in Tandoor.vue"
+      ],
+      "upstreamConflictRisk": "high: third-party calendar contract plus custom drag/drop, responsive and theme styling."
+    },
+    "vue3/src/components/display/ShoppingListView.vue": {
+      "role": "shopping tabs, filters, selection and line-item surface",
+      "props": [
+        "mealPlanId?: number"
+      ],
+      "emits": [],
+      "slots": [],
+      "storeDependencies": [
+        "ShoppingStore",
+        "MessageStore",
+        "UserPreferenceStore"
+      ],
+      "apiDependencies": [
+        "ApiApi.apiShoppingListRecipeDestroy",
+        "ApiApi.apiShoppingListRecipeUpdate",
+        "ApiApi.apiSupermarketList",
+        "ShoppingStore API actions"
+      ],
+      "otherDependencies": [
+        "ShoppingListsBar",
+        "ShoppingLineItem",
+        "ShoppingListSelectChip",
+        "CategorySelectChip",
+        "ShoppingExportDialog",
+        "AddToShoppingDialog",
+        "ModelEditDialog",
+        "Vue Router"
+      ],
+      "conditions": [
+        "shopping preferences control grouping and visibility",
+        "mealPlanId changes embedded mode",
+        "serverSettings.debug controls debug option"
+      ],
+      "styling": [
+        "Vuetify tabs, menu and responsive list content"
+      ],
+      "upstreamConflictRisk": "very high: synchronized shopping state, multi-list selection and meal-plan integration."
+    },
+    "vue3/src/components/model_editors/ModelEditorBase.vue": {
+      "role": "shared model form frame and save/delete/unsaved-change contract",
+      "props": [
+        "loading?: boolean",
+        "dialog?: boolean",
+        "objectName?: string",
+        "modelClass?: GenericModel",
+        "editingObject?: EditorSupportedTypes",
+        "isUpdate?: boolean",
+        "isChanged?: boolean"
+      ],
+      "emits": [
+        "save",
+        "delete",
+        "close"
+      ],
+      "slots": [
+        "default"
+      ],
+      "storeDependencies": [],
+      "apiDependencies": [
+        "provided by each model editor / useModelEditorFunctions"
+      ],
+      "otherDependencies": [
+        "Vue Router route-leave guard",
+        "DeleteConfirmDialog",
+        "VClosableCardTitle",
+        "Vuetify useDisplay"
+      ],
+      "conditions": [
+        "model metadata gates create/update/delete buttons",
+        "recipe editor action row differs on mobile",
+        "unsaved changes trigger route-leave confirmation",
+        "Ctrl+S emits save"
+      ],
+      "styling": [
+        "Vuetify card/dialog; scoped style block empty"
+      ],
+      "upstreamConflictRisk": "very high: shared by 28 model editors and controls save/delete/close semantics."
+    },
+    "vue3/src/components/settings/CosmeticSettings.vue": {
+      "role": "user appearance, navigation and display preferences",
+      "props": [],
+      "emits": [],
+      "slots": [],
+      "storeDependencies": [
+        "UserPreferenceStore"
+      ],
+      "apiDependencies": [
+        "UserPreferenceStore.updateUserSettings"
+      ],
+      "otherDependencies": [
+        "LanguageSelect",
+        "Vuetify color picker/select/checkbox"
+      ],
+      "conditions": [
+        "theme setting currently offers upstream theme enum values only"
+      ],
+      "styling": [
+        "Vuetify defaults and scoped style block"
+      ],
+      "upstreamConflictRisk": "high: stores user theme and navigation preferences through the upstream preference API."
+    }
+  }
+}
