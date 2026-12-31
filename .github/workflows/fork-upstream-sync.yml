@@ -142,7 +142,7 @@ jobs:
           python -m pip install -r requirements.txt
           python manage.py check
           python manage.py collectstatic --noinput
-          pytest
+          pytest -rs
 
       - name: Build the Docker image without publishing it
         if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
@@ -153,8 +153,9 @@ jobs:
     if: needs.prepare.outputs.changed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      branch: ${{ steps.proposal.outputs.branch }}
     permissions:
-      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -162,9 +163,11 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.base_sha }}
           fetch-depth: 0
-          persist-credentials: false
+          token: ${{ github.token }}
+          persist-credentials: true
 
       - name: Reproduce the validated merge and open one pull request
+        id: proposal
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ needs.prepare.outputs.release }}
@@ -209,21 +212,6 @@ jobs:
             git push origin "HEAD:refs/heads/$branch"
           fi
 
-          dispatch_ci_if_needed() {
-            local existing_run run_url run_status
-            existing_run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow fork-ci.yml \
-              --branch "$branch" --event workflow_dispatch --limit 1 \
-              --json url,status --jq '.[0] // empty')"
-            if [[ -n "$existing_run" ]]; then
-              run_url="$(jq -er '.url' <<<"$existing_run")"
-              run_status="$(jq -er '.status' <<<"$existing_run")"
-              echo "Fork CI dispatch already exists ($run_status): $run_url" >> "$GITHUB_STEP_SUMMARY"
-            else
-              gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/fork-ci.yml/dispatches" -f "ref=$branch"
-              echo "Dispatched Fork CI against $branch." >> "$GITHUB_STEP_SUMMARY"
-            fi
-          }
-
           prior_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state all \
             --head "$branch" --base dev/modern-ui --json number,state,url \
             --jq '.[0] // empty')"
@@ -234,29 +222,53 @@ jobs:
             if [[ "$pr_state" == "CLOSED" ]]; then
               gh pr reopen "$pr_number" --repo "$GITHUB_REPOSITORY"
               echo "Reopened the existing sync pull request: $pr_url" >> "$GITHUB_STEP_SUMMARY"
-              dispatch_ci_if_needed
             else
               echo "The validated sync pull request already exists: $pr_url" >> "$GITHUB_STEP_SUMMARY"
-              dispatch_ci_if_needed
             fi
-            exit 0
-          fi
-
-          cat > "$RUNNER_TEMP/upstream-sync-pr-body.md" <<EOF
+          else
+            cat > "$RUNNER_TEMP/upstream-sync-pr-body.md" <<EOF
           Validated stable upstream release: $RELEASE.
 
           Upstream commit: $UPSTREAM_SHA.
 
           The frontend production build, Django checks and tests, and a non-publishing Docker build passed before this branch was created. TypeScript diagnostics are reported as an advisory check because the current upstream baseline has existing vue-tsc errors. Review and merge only after required Fork CI checks pass. Production main is not changed by this workflow.
           EOF
-          pr_url="$(gh pr create --repo "$GITHUB_REPOSITORY" --base dev/modern-ui --head "$branch" \
-            --title "Merge upstream Tandoor $RELEASE" \
-            --body-file "$RUNNER_TEMP/upstream-sync-pr-body.md")"
+            pr_url="$(gh pr create --repo "$GITHUB_REPOSITORY" --base dev/modern-ui --head "$branch" \
+              --title "Merge upstream Tandoor $RELEASE" \
+              --body-file "$RUNNER_TEMP/upstream-sync-pr-body.md")"
+            {
+              echo "### Sync pull request created"
+              echo "- Release: $RELEASE ($UPSTREAM_SHA)"
+              echo "- Candidate branch: $branch"
+              echo "- Pull request: $pr_url"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
 
-          dispatch_ci_if_needed
-          {
-            echo "### Sync pull request created"
-            echo "- Release: $RELEASE ($UPSTREAM_SHA)"
-            echo "- Candidate branch: $branch"
-            echo "- Pull request: $pr_url"
-          } >> "$GITHUB_STEP_SUMMARY"
+  dispatch-ci:
+    needs: propose
+    if: needs.propose.outputs.branch != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch Fork CI once for the validated sync branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.propose.outputs.branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          existing_run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow fork-ci.yml \
+            --branch "$BRANCH" --event workflow_dispatch --limit 1 \
+            --json url,status --jq '.[0] // empty')"
+          if [[ -n "$existing_run" ]]; then
+            run_url="$(jq -er '.url' <<<"$existing_run")"
+            run_status="$(jq -er '.status' <<<"$existing_run")"
+            echo "Fork CI dispatch already exists ($run_status): $run_url" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/fork-ci.yml/dispatches" -f "ref=$BRANCH"
+            echo "Dispatched Fork CI against $BRANCH." >> "$GITHUB_STEP_SUMMARY"
+          fi
