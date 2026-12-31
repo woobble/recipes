@@ -48,7 +48,7 @@ Before cleanup, every listed fork branch had the exact same commit SHA as the id
 
 `main` and `dev/modern-ui` were not cleanup candidates. Both were retained because they contain the fork's setup workflow commit. No unique product changes were found on the removed candidates.
 
-After the cleanup audit, Dependabot security updates were enabled. Dependabot opened six pull requests against `main` and created the following unique head branches. They remain because each is associated with an open PR and contains dependency updates not present on the same-named upstream branch:
+After the cleanup audit, Dependabot security updates were enabled. Dependabot opened six pull requests against `main` and created the following unique head branches. Their heads contained dependency updates that were reviewed and superseded by the signed, upstream-compatible Goal 00c changes:
 
 | PR | Head branch | Exact head SHA | Purpose |
 | --- | --- | --- | --- |
@@ -59,4 +59,6 @@ After the cleanup audit, Dependabot security updates were enabled. Dependabot op
 | #5 | `dependabot/npm_and_yarn/vue3/multi-7c4e6dce03` | `2b651ef66e4d5d872973a21876ee82c613a6964e` | `@intlify/core-base` and `vue-i18n` updates |
 | #6 | `dependabot/npm_and_yarn/vue3/multi-6c0a73ff1a` | `29e7f1b09172e1f8783dbdbe17e9fb77c19eeeee` | `brace-expansion` update |
 
-PR #7 merged the Goal 00 report and sync workflow authentication correction into `dev/modern-ui` at `b196dc9e1082b606b1c731c737b7173b7cc82b4f`; its feature branch was automatically deleted. PR #8 merged the signed baseline backports and PR #9 promoted the tested foundation to `main`. The six unique Dependabot branches listed above remain because their PRs #1–#6 are still open. Temporary baseline-comparison refs are retained only until their recorded test evidence is complete, then removed; no product changes from those refs are part of the permanent lines.
+PRs #1–#6 were closed after PR #17 integrated their covered dependency changes and PR #20 promoted them to `main`. Their Dependabot head branches were deleted after confirming that the replacement versions and both lockfiles were present in the protected main history. The consolidated Vue I18n proposals (#2 and #5) were closed together; the Vite 8.4.6 proposal (#4) was superseded by upstream-compatible Vite 8.4.4. No unique work was lost.
+
+PR #7 merged the Goal 00 report and sync workflow authentication correction into `dev/modern-ui`; PR #8 merged the signed baseline backports and PR #9 promoted the tested foundation to `main`. For Goal 00c, PR #17 added the security fixes to `dev/modern-ui`, PR #18 reconciled main history into development, PR #19 corrected the npm `minimatch` lock resolution, PR #20 promoted the security baseline, and PR #21 brought the promotion merge history back to `dev/modern-ui`. Their exact merge SHAs and required check runs are recorded in [the Goal 00c report](goal-00c-report.md). Temporary baseline-comparison refs are retained only until their recorded test evidence is complete, then removed; no product changes from those refs are part of the permanent lines.
