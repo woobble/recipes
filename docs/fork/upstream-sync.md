@@ -16,7 +16,7 @@ On a new pull request, the workflow dispatches `fork-ci.yml` on the candidate br
 
 ## Token behavior
 
-Repository workflow permissions default to read-only. The sync prepare job has only read permissions. The propose job receives only `contents: write`, `pull-requests: write`, and `actions: write` for publishing the candidate branch, opening or reopening its pull request, and dispatching Fork CI.
+Repository workflow permissions default to read-only. The sync prepare job has only read permissions and disables checkout credential persistence. The propose job receives only `contents: write`, `pull-requests: write`, and `actions: write` for publishing the candidate branch, opening or reopening its pull request, and dispatching Fork CI. Its checkout retains the job token so the `git push` to the fork can authenticate; checkout removes that credential during job cleanup.
 
 GitHub documents that pull request events caused by a pull request created with `GITHUB_TOKEN` enter an approval-required state. `workflow_dispatch` events are an exception and always create a run. The explicit `fork-ci.yml` dispatch avoids leaving the sync PR dependent on a maintainer approving a token-created event. The workflow token cannot approve pull requests, and no PAT or app token is required.
 

@@ -162,7 +162,6 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.base_sha }}
           fetch-depth: 0
-          persist-credentials: false
 
       - name: Reproduce the validated merge and open one pull request
         env:
