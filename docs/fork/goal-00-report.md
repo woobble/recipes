@@ -15,7 +15,7 @@
 
 - Created the stable `main` and development `dev/modern-ui` lines from the upstream 2.7.12 baseline. The signed foundation commit `41b04b77d004e7aa0145cbddbfe7e8d8d89764e8` is on both branches. `git verify-commit` succeeds.
 - Set `main` as the default branch and enabled automatic deletion of merged temporary branches.
-- Removed the 22 audited refs listed in [branch strategy](branch-strategy.md). The only other fork branches are six open Dependabot update heads; their exact SHAs and PR numbers are recorded there. Neither `main` nor `dev/modern-ui` has been deleted or force-updated.
+- Removed the 22 audited refs listed in [branch strategy](branch-strategy.md). The nonpermanent refs remaining at report time are six open Dependabot update heads and `feature/goal-00-report-finalization` in draft PR #7; the Dependabot SHAs and PR numbers are recorded there. Neither `main` nor `dev/modern-ui` has been deleted or force-updated.
 - Protected `main` and `dev/modern-ui`: strict required checks are `application`, `docker`, and `workflow-validation`; pull requests are required; stale approvals are dismissed; zero human approvals are required; conversation resolution and administrator enforcement are on; force pushes and deletion are off.
 - Repository Actions permissions remain read-only by default and the token cannot approve pull requests. The upstream sync propose job alone receives `contents: write`, `pull-requests: write`, and `actions: write`.
 - Enabled Dependabot security updates. It opened six PRs to `main` after the initial branch audit. These branches are unique and remain open for review.

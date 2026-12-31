@@ -56,3 +56,5 @@ After the cleanup audit, Dependabot security updates were enabled. Dependabot op
 | #4 | `dependabot/npm_and_yarn/vue3/vite-8.4.6` | `8c138283dfe9d6dd626c294df041eccf6c994aa8` | `vite` update |
 | #5 | `dependabot/npm_and_yarn/vue3/multi-7c4e6dce03` | `2b651ef66e4d5d872973a21876ee82c613a6964e` | `@intlify/core-base` and `vue-i18n` updates |
 | #6 | `dependabot/npm_and_yarn/vue3/multi-6c0a73ff1a` | `29e7f1b09172e1f8783dbdbe17e9fb77c19eeeee` | `brace-expansion` update |
+
+The Goal 00 report and sync workflow authentication correction are on `feature/goal-00-report-finalization` in draft PR #7 targeting `dev/modern-ui`. This temporary branch remains while its PR is open and is covered by automatic deletion after merge.
