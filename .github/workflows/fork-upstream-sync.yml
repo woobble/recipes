@@ -15,8 +15,8 @@ concurrency:
 jobs:
   prepare:
     if: github.repository == 'woobble/recipes'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     outputs:
       changed: ${{ steps.merge.outputs.changed }}
       release: ${{ steps.merge.outputs.release }}
@@ -30,39 +30,71 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Discover and prepare latest stable release
+      - name: Discover and prepare the newest stable release
         id: merge
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          tag="$(gh api repos/TandoorRecipes/recipes/releases/latest --jq '.tag_name')"
+
+          release_json="$(gh api --paginate \
+            'repos/TandoorRecipes/recipes/releases?per_page=100' \
+            --jq '.[] | select(.draft == false and .prerelease == false)' | \
+            jq -s 'max_by(.published_at) // empty')"
+          if [[ -z "$release_json" ]]; then
+            echo "::error::Upstream has no published stable release."
+            exit 1
+          fi
+
+          tag="$(jq -er '.tag_name' <<<"$release_json")"
           [[ "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          git fetch --no-tags https://github.com/TandoorRecipes/recipes.git "refs/tags/$tag:refs/upstream/releases/$tag"
+          git fetch --no-tags https://github.com/TandoorRecipes/recipes.git \
+            "refs/tags/$tag:refs/upstream/releases/$tag"
+
           upstream="$(git rev-parse "refs/upstream/releases/$tag^{commit}")"
           base="$(git rev-parse HEAD)"
-          echo "release=$tag" >> "$GITHUB_OUTPUT"
-          echo "base_sha=$base" >> "$GITHUB_OUTPUT"
-          echo "upstream_sha=$upstream" >> "$GITHUB_OUTPUT"
+          {
+            echo "release=$tag"
+            echo "base_sha=$base"
+            echo "upstream_sha=$upstream"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Upstream release candidate"
+            echo "| Item | Value |"
+            echo "| --- | --- |"
+            echo "| Release tag | $tag |"
+            echo "| Peeled upstream commit | $upstream |"
+            echo "| Development base | $base |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
           if git merge-base --is-ancestor "$upstream" "$base"; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Latest upstream release $tag is already integrated." >> "$GITHUB_STEP_SUMMARY"
+            echo "The stable release is already integrated in dev/modern-ui; no sync branch or pull request is needed." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if ! git merge --no-ff --no-commit "$upstream"; then
-            echo "### Upstream merge requires manual conflict resolution" >> "$GITHUB_STEP_SUMMARY"
-            git diff --name-only --diff-filter=U >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo "### Merge conflict"
+              echo "Release $tag ($upstream) does not merge cleanly into dev/modern-ui ($base). No branch or pull request was created."
+              echo "Conflicting paths:"
+              git diff --name-only --diff-filter=U | sed 's/^/- /'
+              echo "Current status:"
+              git status --short | sed 's/^/- /'
+            } >> "$GITHUB_STEP_SUMMARY"
             git merge --abort || true
             exit 1
           fi
 
-          echo "tree_sha=$(git write-tree)" >> "$GITHUB_OUTPUT"
+          tree="$(git write-tree)"
+          echo "tree_sha=$tree" >> "$GITHUB_OUTPUT"
           echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "Candidate merge tree: $tree" >> "$GITHUB_STEP_SUMMARY"
+          echo "The candidate merge is clean. The full validation and image build run below before any sync branch is pushed." >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@v7
         if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
@@ -71,18 +103,32 @@ jobs:
           cache: yarn
           cache-dependency-path: vue3/yarn.lock
 
-      - name: Build candidate frontend
+      - name: Install frontend dependencies
         if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         working-directory: vue3
-        run: |
-          yarn install --frozen-lockfile
-          yarn build
+        run: yarn install --frozen-lockfile
+
+      - name: Run advisory TypeScript validation
+        id: typecheck
+        if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        working-directory: vue3
+        run: yarn vue-tsc --build --noEmit
+
+      - name: Report advisory TypeScript diagnostics
+        if: steps.typecheck.outcome == 'failure'
+        run: echo "The upstream baseline currently has existing vue-tsc errors. They are reported for visibility and do not block stable upstream integration; the production frontend build remains required." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build the frontend
+        if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        working-directory: vue3
+        run: yarn build
 
       - name: Install system dependencies
         if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libsasl2-dev libldap2-dev libxml2-dev libxslt1-dev libxmlsec1-dev libxmlsec1-openssl libssl-dev libpq-dev libjpeg-dev libwebp-dev libffi-dev zlib1g-dev gcc g++ cargo curl python3-dev
+          sudo apt-get install -y libsasl2-dev libldap2-dev libxml2-dev libxslt1-dev libxmlsec1-dev libxmlsec1-openssl pkg-config libssl-dev libpq-dev libjpeg-dev libwebp-dev libffi-dev zlib1g-dev gcc g++ cargo curl python3-dev
 
       - uses: actions/setup-python@v7
         if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
@@ -90,19 +136,25 @@ jobs:
           python-version: '3.12'
           cache: pip
 
-      - name: Run upstream Django checks
+      - name: Run Django checks and backend tests
         if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         run: |
           python -m pip install -r requirements.txt
+          python manage.py check
           python manage.py collectstatic --noinput
           pytest
+
+      - name: Build the Docker image without publishing it
+        if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: docker build --tag tandoor-fork-ci:release .
 
   propose:
     needs: prepare
     if: needs.prepare.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -112,7 +164,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Reproduce validated merge and open pull request
+      - name: Reproduce the validated merge and open one pull request
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ needs.prepare.outputs.release }}
@@ -126,22 +178,18 @@ jobs:
           for sha in "$BASE_SHA" "$UPSTREAM_SHA" "$TREE_SHA"; do
             [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           done
+
           branch="sync/upstream-$RELEASE"
-          gh auth setup-git
           git fetch --no-tags origin refs/heads/dev/modern-ui:refs/remotes/origin/dev/modern-ui
           if [[ "$(git rev-parse refs/remotes/origin/dev/modern-ui)" != "$BASE_SHA" ]]; then
-            echo "::error::Development branch moved since validation; rerun the workflow."
+            echo "::error::dev/modern-ui moved after candidate validation. No branch or pull request was created; rerun the workflow."
             exit 1
           fi
 
-          pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --head "$branch" --base dev/modern-ui --json url --jq '.[0].url // empty')"
-          if [[ -n "$pr" ]]; then
-            echo "Existing update pull request: $pr" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-
-          git fetch --no-tags https://github.com/TandoorRecipes/recipes.git "refs/tags/$RELEASE:refs/upstream/releases/$RELEASE"
+          git fetch --no-tags https://github.com/TandoorRecipes/recipes.git \
+            "refs/tags/$RELEASE:refs/upstream/releases/$RELEASE"
           [[ "$(git rev-parse "refs/upstream/releases/$RELEASE^{commit}")" == "$UPSTREAM_SHA" ]]
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git merge --no-ff --no-commit "$UPSTREAM_SHA"
@@ -152,7 +200,7 @@ jobs:
             git fetch --no-tags origin "refs/heads/$branch:refs/remotes/origin/$branch"
             existing="refs/remotes/origin/$branch"
             if [[ "$(git rev-parse "$existing^{tree}")" != "$TREE_SHA" || "$(git show -s --format=%P "$existing")" != "$BASE_SHA $UPSTREAM_SHA" ]]; then
-              echo "::error::Existing sync branch differs from validated merge. Review it manually."
+              echo "::error::The existing sync branch differs from this validated candidate. It was left untouched for review."
               exit 1
             fi
           else
@@ -161,6 +209,54 @@ jobs:
             git push origin "HEAD:refs/heads/$branch"
           fi
 
-          gh pr create --repo "$GITHUB_REPOSITORY" --base dev/modern-ui --head "$branch" \
+          dispatch_ci_if_needed() {
+            local existing_run run_url run_status
+            existing_run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow fork-ci.yml \
+              --branch "$branch" --event workflow_dispatch --limit 1 \
+              --json url,status --jq '.[0] // empty')"
+            if [[ -n "$existing_run" ]]; then
+              run_url="$(jq -er '.url' <<<"$existing_run")"
+              run_status="$(jq -er '.status' <<<"$existing_run")"
+              echo "Fork CI dispatch already exists ($run_status): $run_url" >> "$GITHUB_STEP_SUMMARY"
+            else
+              gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/fork-ci.yml/dispatches" -f "ref=$branch"
+              echo "Dispatched Fork CI against $branch." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+
+          prior_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state all \
+            --head "$branch" --base dev/modern-ui --json number,state,url \
+            --jq '.[0] // empty')"
+          if [[ -n "$prior_pr" ]]; then
+            pr_number="$(jq -er '.number' <<<"$prior_pr")"
+            pr_state="$(jq -er '.state' <<<"$prior_pr")"
+            pr_url="$(jq -er '.url' <<<"$prior_pr")"
+            if [[ "$pr_state" == "CLOSED" ]]; then
+              gh pr reopen "$pr_number" --repo "$GITHUB_REPOSITORY"
+              echo "Reopened the existing sync pull request: $pr_url" >> "$GITHUB_STEP_SUMMARY"
+              dispatch_ci_if_needed
+            else
+              echo "The validated sync pull request already exists: $pr_url" >> "$GITHUB_STEP_SUMMARY"
+              dispatch_ci_if_needed
+            fi
+            exit 0
+          fi
+
+          cat > "$RUNNER_TEMP/upstream-sync-pr-body.md" <<EOF
+          Validated stable upstream release: $RELEASE.
+
+          Upstream commit: $UPSTREAM_SHA.
+
+          The frontend production build, Django checks and tests, and a non-publishing Docker build passed before this branch was created. TypeScript diagnostics are reported as an advisory check because the current upstream baseline has existing vue-tsc errors. Review and merge only after required Fork CI checks pass. Production main is not changed by this workflow.
+          EOF
+          pr_url="$(gh pr create --repo "$GITHUB_REPOSITORY" --base dev/modern-ui --head "$branch" \
             --title "Merge upstream Tandoor $RELEASE" \
-            --body "Validated stable upstream release: $RELEASE. Upstream commit: $UPSTREAM_SHA. Frontend build and Django tests passed in this workflow. Review before merging. Production main is not changed."
+            --body-file "$RUNNER_TEMP/upstream-sync-pr-body.md")"
+
+          dispatch_ci_if_needed
+          {
+            echo "### Sync pull request created"
+            echo "- Release: $RELEASE ($UPSTREAM_SHA)"
+            echo "- Candidate branch: $branch"
+            echo "- Pull request: $pr_url"
+          } >> "$GITHUB_STEP_SUMMARY"
