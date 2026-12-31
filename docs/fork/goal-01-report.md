@@ -169,10 +169,12 @@ local signing configuration. The draft PR is
 runs `53038910091` (push) and `53038962143` (pull request) at head
 `13fea469bf42da33af5e5d9fc170ebf60408d204`; all three required checks passed
 in both runs. The 74-screenshot visual capture passed locally at the updated
-test head. Later commits trigger new CI runs; their run IDs and status are
-recorded in the final response. No permanent-branch integration has occurred.
-The specification commit and final integration cannot be completed until the
-user provides the authoritative source document.
+test head. At pushed head `8e47f51bc`, all required checks also passed on push
+run `53040811808` and PR run `53040818491`: `application`, `docker`, and
+`workflow-validation` succeeded in both. The Docker job built without
+publishing. No permanent-branch integration has occurred. The specification
+commit and final integration cannot be completed until the user provides the
+authoritative source document.
 
 ## Remaining blockers and next scope
 
