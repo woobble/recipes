@@ -42,6 +42,8 @@ Do not use npm to update the Yarn lock or Yarn to update the npm lock. Do not ha
 
 The Goal 00c reconciliation fixed previously stale npm root metadata and missing `driver.js` resolution. It aligns the lock root with the manifest (`driver.js ^1.14.0`, Vuetify `^3.13.8`, TypeScript `^6.0.3`) and updates the security-sensitive transitive resolutions. Clean Yarn and npm installs and builds pass. `parse5` resolves to `8.1.1` and `semver` to `6.3.2` in both lockfiles. Yarn resolves `brace-expansion` to `2.1.7` and `5.1.6`; npm resolves it to `2.1.8` and `5.1.6`. Each version is patched, and the clean frozen Yarn install leaves the lockfile hash unchanged.
 
+PR #19 reconciled the npm lock's `minimatch` entry from `10.2.5` to `10.2.6` using npm 11.21.3 on Node 24.24.0. This now matches the canonical Yarn lock and changes only the generated package metadata and its `brace-expansion` range. `minimatch@10.2.6` remains inside two moderate advisory ranges; the Workbox `glob@11` dependency does not accept the patched `minimatch@11.0.8` major. The locks remain internally consistent without an override, and the remaining build-tool limitation is recorded in [security triage](security-triage.md).
+
 ## Security update review procedure
 
 For each Dependabot proposal:
@@ -55,6 +57,8 @@ For each Dependabot proposal:
 7. Merge through PRs. Do not automatically merge updates, suppress alerts, force a major transitive override, or bypass required checks.
 
 The Goal 00c updates have no dependency `overrides`. The Vite 8.4.4 build changed the generated main asset to 2.14 MB; `vite.config.ts` sets the documented Workbox `injectManifest.maximumFileSizeToCacheInBytes` to 3 MiB so the existing production asset remains in the offline precache. This is a build configuration adjustment, not an application UI change.
+
+The post-integration npm audit reports 0 critical, 0 high, and 4 moderate package paths (`glob`, `minimatch`, `vite-plugin-pwa`, and `workbox-build`). `glob` is also covered by a GitHub auto-dismissed alert despite `11.1.0` remaining in the advisory range; it is retained as a known build-only issue rather than treated as fixed. npm proposes major downgrades of PWA/Workbox packages, so the fork keeps the upstream-supported versions until upstream supplies a compatible fix. The final default-branch GitHub alert counts are recorded in [the Goal 00c report](goal-00c-report.md).
 
 ## Temporary upstream fixes and future releases
 
