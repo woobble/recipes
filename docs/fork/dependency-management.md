@@ -65,3 +65,17 @@ No dependency override is currently temporary. If a compatible upstream fix beco
 ## Validation notes
 
 The front-end package has no `test` script or browser test harness. The repository's frontend checks are frozen Yarn installation, production build, advisory `vue-tsc` comparison, a loopback-only Vite startup smoke, and translation interpolation/pluralization smoke. Backend endpoint tests cover authentication and recipe access. CI's `vue-tsc` step remains advisory because the existing baseline has 1,166 diagnostics across 94 files; Goal 00c introduced no diagnostic differences.
+
+## Lockfile diff review for Goal 00c
+
+The npm lock contains 59 changed dependency paths compared with the starting lock. Review grouped every path rather than accepting a wholesale resolver refresh:
+
+- Vite `8.3.5` → `8.4.4` changes Rolldown `1.2.15` → `1.5.1`, its platform bindings, `@rolldown/pluginutils`, OXC type metadata, and the Vite-related PostCSS/source-map graph. These are Vite build dependencies; the fresh frontend build passed.
+- Vue I18n `11.4.16` → `11.4.22` updates the four `@intlify` runtime/compiler packages together.
+- The npm lock's stale TypeScript `7.0.2` and its platform packages were removed because the manifest already requires TypeScript `^6.0.3`; the lock root and installed TypeScript now agree at `6.0.3`.
+- The stale npm Vuetify lock/root `3.13.7` was aligned to the manifest's `^3.13.8`, resolving `3.13.8`.
+- The manifest's existing `driver.js ^1.14.0` was added to the npm lock because it had no resolved entry.
+- `cross-spawn`, Terser, `parse5`/`entities`, `semver`, and `brace-expansion` changes are the reviewed security fixes listed in [security triage](security-triage.md).
+- The Vite/Rolldown refresh adds platform-specific optional packages such as the Windows process-start-time helper and WASM binding. Linux builds passed; Windows runtime behavior was not tested.
+
+No unrelated application dependency was added or upgraded. The package manifest changes are limited to the upstream Vite, Vue plugin, and Vue I18n fixes; Vuetify and TypeScript root changes correct lock metadata to the existing manifest.
