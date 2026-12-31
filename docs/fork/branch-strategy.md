@@ -9,6 +9,8 @@
 
 The Goal 00 baseline is upstream release `2.7.12` at `53a109d37087ebc96d10cb2dbcb05b62b338cd30`. Both fork branches were initially created at `b1d483b1b322296969e5083ff0cf447edb841488`, whose parent is the release tag commit. That setup commit adds only the initial sync workflow.
 
+After a protected promotion PR creates a merge commit on `main`, bring that exact `main` history back into `dev/modern-ui` through a protected PR before the next promotion. This keeps strict branch protection's up-to-date requirement satisfied while preserving the merge graph; do not push the permanent branch directly.
+
 ## Temporary branches
 
 Use `feature/*` for product work, `fix/*` for corrections, `sync/upstream-<tag>` for a validated stable upstream merge, and `release/*` for release preparation. Merge requests target `dev/modern-ui`, except a reviewed production release pull request, which targets `main`. No workflow pushes an upstream update to `main`.
