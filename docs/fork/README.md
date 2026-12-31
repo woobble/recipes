@@ -28,7 +28,7 @@ The local `upstream` push URL is disabled to prevent accidental writes to the of
 - `upstream-develop-compatibility.yml` checks a temporary merge of upstream `develop` weekly. It never pushes or opens a pull request.
 - `fork-upstream-sync-selftest.yml` is a manual, isolated check of stable-release detection, merge conflicts, stale-base detection, authenticated proposal creation, candidate CI dispatch, idempotency, and cleanup. It only opens a temporary test PR against a `test/*` branch.
 
-See [branch strategy](branch-strategy.md), [upstream sync](upstream-sync.md), and [release process](release-process.md) for operating details.
+See [branch strategy](branch-strategy.md), [upstream sync](upstream-sync.md), [release process](release-process.md), [dependency management](dependency-management.md), and [security triage](security-triage.md) for operating details. Goal-specific close-out reports are [Goal 00](goal-00-report.md), [Goal 00b](goal-00b-report.md), and [Goal 00c](goal-00c-report.md).
 
 ## Repository controls
 

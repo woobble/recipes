@@ -30,6 +30,10 @@ export default defineConfig(async ({command, mode, isSsrBuild, isPreview}) => {
                 strategies: 'injectManifest',
                 srcDir: 'src',
                 filename: 'service-worker.ts',
+                injectManifest: {
+                    // Vite 8.4's production entry is 2.14 MB; keep it in the offline precache.
+                    maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+                },
             })
         ],
         resolve: {
