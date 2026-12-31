@@ -39,6 +39,8 @@ PR #5002 fixes the ingredient-list argument path and covers selected ingredients
 
 Cherry-picking these patches does not make the original upstream commit SHAs ancestors of the fork. The sync workflow must continue to decide “already integrated” only by testing whether the exact peeled stable release commit is an ancestor of the target branch. When a later official stable release contains these fixes, the normal upstream merge still runs. Git may recognize equivalent patches during the merge, or a conflict can be resolved while preserving the original stable tag and merge ancestry. Do not replace ancestry checks with patch-presence heuristics; that could incorrectly skip a release and lose its traceable upstream history.
 
+This was checked against the real PR #5002 ingredient fix: upstream commit `195dbebc63f5aaec8821be8dcc591072f228a0ea` and local cherry-pick `70c774f60f3e086ddabce7ac0451dde82836edf5` have the same stable patch ID (`899f1fe155f7837b58185aaeaac4a68d89d2a817`), while the original upstream commit SHA is not an ancestor of `dev/modern-ui`. The exact `2.7.12` tag commit is an ancestor. The release workflow checks that exact tag commit, so equivalent backport content cannot cause a future release tag to be skipped.
+
 ## Protected integration and signing result
 
 The backport branch was proposed to `dev/modern-ui` in [PR #8](https://github.com/woobble/recipes/pull/8), whose merge commit is `adcfd3f2c8aa7d48f2582a1d8f79d7dafda81df6`. The application, Docker, and workflow-validation checks passed in [run 52975243395](https://github.com/woobble/recipes/actions/runs/52975243395). The PR merge preserved the backport commits as the second-parent history; the source branch was removed automatically after merge.

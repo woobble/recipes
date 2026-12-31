@@ -23,6 +23,8 @@ The controlled source trees each collected 1,352 tests. Upstream `2.7.12` and th
 
 The signed temporary branch `fix/upstream-2.7.12-baseline` was based on `dev/modern-ui` and merged by protected PR #8. It contains the narrow Django `5.2.20` patch and individual `-S -x` cherry-picks from upstream PRs #5002, #5003, and #5004. Upstream authorship and source trailers are retained. The source commit mapping, the reviewed equivalent behavior that made one PR #5004 cherry-pick empty, and future-release reconciliation policy are in [upstream backports](upstream-backports.md).
 
+Release reconciliation was checked with an actual equivalent pair: upstream PR #5002 commit `195dbebc63f5aaec8821be8dcc591072f228a0ea` and backport `70c774f60f3e086ddabce7ac0451dde82836edf5` share patch ID `899f1fe155f7837b58185aaeaac4a68d89d2a817`, but the upstream SHA is not an ancestor of `dev/modern-ui`. The exact stable tag commit is an ancestor. The workflow's tag-commit ancestry check therefore cannot skip a future release merely because this patch was already backported.
+
 ## CI and compatibility validation
 
 - Backport candidate run [52974697659](https://github.com/woobble/recipes/actions/runs/52974697659): 1,334 passed, 18 PostgreSQL-only skips; Django checks, frontend production build, Docker build, and workflow/configuration validation passed.
