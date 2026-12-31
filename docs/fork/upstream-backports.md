@@ -38,3 +38,9 @@ PR #5002 fixes the ingredient-list argument path and covers selected ingredients
 ## Reconciliation with a future stable release
 
 Cherry-picking these patches does not make the original upstream commit SHAs ancestors of the fork. The sync workflow must continue to decide “already integrated” only by testing whether the exact peeled stable release commit is an ancestor of the target branch. When a later official stable release contains these fixes, the normal upstream merge still runs. Git may recognize equivalent patches during the merge, or a conflict can be resolved while preserving the original stable tag and merge ancestry. Do not replace ancestry checks with patch-presence heuristics; that could incorrectly skip a release and lose its traceable upstream history.
+
+## Protected integration and signing result
+
+The backport branch was proposed to `dev/modern-ui` in [PR #8](https://github.com/woobble/recipes/pull/8), whose merge commit is `adcfd3f2c8aa7d48f2582a1d8f79d7dafda81df6`. The application, Docker, and workflow-validation checks passed in [run 52975243395](https://github.com/woobble/recipes/actions/runs/52975243395). The PR merge preserved the backport commits as the second-parent history; the source branch was removed automatically after merge.
+
+`git verify-commit` succeeded for all locally created backport commits and the signed candidate documentation commit `32d894f101c60b312da9c202a1b5c4378b8bb414`. The original authorship was retained for upstream cherry-picks and each cherry-pick contains `-x` source attribution. GitHub's commit API reports the PR #8, PR #7, and PR #9 merge commits as signed and verified; local `git verify-commit` cannot validate those signatures because the GitHub signing public key is not configured locally. The completed foundation was promoted to `main` through PR #9 merge commit `404ad25d3e0562f2b7d7b87094ad738343639b53` after both Fork CI push and pull-request runs passed.
