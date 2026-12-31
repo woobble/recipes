@@ -42,3 +42,6 @@ decisions remain open.
 
 The audit does not change application UI or business logic. It does not
 promote this branch to `main` or publish an image.
+
+See the [Goal 01 report](../goal-01-report.md) for validation results,
+integration status and remaining limits.
