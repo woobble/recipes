@@ -19,6 +19,7 @@
 - Protected `main` and `dev/modern-ui`: strict required checks are `application`, `docker`, and `workflow-validation`; pull requests are required; stale approvals are dismissed; zero human approvals are required; conversation resolution and administrator enforcement are on; force pushes and deletion are off.
 - Repository Actions permissions remain read-only by default and the token cannot approve pull requests. The upstream sync propose job alone receives `contents: write`, `pull-requests: write`, and `actions: write`.
 - Enabled Dependabot security updates. It opened six PRs to `main` after the initial branch audit. These branches are unique and remain open for review.
+- At the final push, GitHub reported 51 repository vulnerability alerts: 5 critical, 17 high, 26 moderate, and 3 low. Dependabot is enabled, but these alerts remain unresolved and require triage.
 - Added daily stable release sync, weekly upstream `develop` compatibility checking, and fork-specific application, Docker, and workflow/configuration CI. No product source code or UI was changed.
 - Preserved the upstream AGPL v3 and Commons Clause v1.0 terms, copyright notices, and third-party license files. No commercial distribution, paid hosting, or image publishing was added.
 
