@@ -26,11 +26,12 @@ The local `upstream` push URL is disabled to prevent accidental writes to the of
 - `fork-upstream-sync.yml` checks the newest published stable upstream release daily and on manual dispatch. It validates a merge into `dev/modern-ui`, then opens a sync pull request only when the release is not already integrated.
 - `fork-ci.yml` checks the frontend, Django backend, Docker image build, and workflow/configuration files. It runs `vue-tsc` as an advisory diagnostic because the current upstream baseline has existing type errors. It does not publish images.
 - `upstream-develop-compatibility.yml` checks a temporary merge of upstream `develop` weekly. It never pushes or opens a pull request.
+- `fork-upstream-sync-selftest.yml` is a manual, isolated check of stable-release detection, merge conflicts, stale-base detection, authenticated proposal creation, candidate CI dispatch, idempotency, and cleanup. It only opens a temporary test PR against a `test/*` branch.
 
 See [branch strategy](branch-strategy.md), [upstream sync](upstream-sync.md), and [release process](release-process.md) for operating details.
 
 ## Repository controls
 
-`main` and `dev/modern-ui` require pull requests and strict `application`, `docker`, and `workflow-validation` checks. Force pushes and branch deletion are disabled, administrator enforcement is enabled, and conversations must be resolved. The repository Actions workflow token defaults to read-only permissions; only the sync PR job receives narrow write access.
+`main` and `dev/modern-ui` require pull requests and strict `application`, `docker`, and `workflow-validation` checks. Force pushes and branch deletion are disabled, administrator enforcement is enabled, and conversations must be resolved. The repository Actions workflow token defaults to read-only permissions; the sync proposal job receives `contents: write` and `pull-requests: write`, and a separate dispatch job receives `actions: write` only to start candidate CI.
 
 The inherited Dependabot manifest remains enabled for version updates, and Dependabot security updates are enabled. Upstream Pages deployment remains owner-gated; the fork has no Pages site configured.

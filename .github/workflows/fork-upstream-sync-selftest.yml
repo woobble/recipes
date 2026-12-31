@@ -1,0 +1,376 @@
+name: Fork upstream sync self-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      simulate_interruption:
+        description: Stop after creating the isolated test branch and pull request
+        required: false
+        type: boolean
+        default: false
+      keep_fixtures:
+        description: Keep isolated test refs and pull request after successful validation
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-upstream-sync-selftest
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'woobble/recipes' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      stable_tag: ${{ steps.prepare.outputs.stable_tag }}
+      stable_sha: ${{ steps.prepare.outputs.stable_sha }}
+      dev_sha: ${{ steps.prepare.outputs.dev_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the stable release and exercise safe local merge cases
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          release_json="$(gh api --paginate \
+            'repos/TandoorRecipes/recipes/releases?per_page=100' \
+            --jq '.[] | select(.draft == false and .prerelease == false)' | \
+            jq -s 'max_by(.published_at) // empty')"
+          [[ -n "$release_json" ]]
+          tag="$(jq -er '.tag_name' <<<"$release_json")"
+          [[ "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git fetch --no-tags https://github.com/TandoorRecipes/recipes.git \
+            "refs/tags/$tag:refs/upstream/releases/$tag"
+          stable_sha="$(git rev-parse "refs/upstream/releases/$tag^{commit}")"
+          [[ "$stable_sha" =~ ^[0-9a-f]{40}$ ]]
+
+          git fetch --no-tags origin \
+            refs/heads/dev/modern-ui:refs/remotes/origin/dev/modern-ui
+          dev_sha="$(git rev-parse refs/remotes/origin/dev/modern-ui)"
+          if git merge-base --is-ancestor "$stable_sha" "$dev_sha"; then
+            update_state="already integrated"
+          else
+            update_state="not yet integrated; a production run must prepare a proposal"
+          fi
+          {
+            echo "stable_tag=$tag"
+            echo "stable_sha=$stable_sha"
+            echo "dev_sha=$dev_sha"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Stable release detection"
+            echo "- Tag: $tag"
+            echo "- Peeled commit: $stable_sha"
+            echo "- dev/modern-ui: $dev_sha"
+            echo "- Ancestry result: $update_state"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --detach "$dev_sha"
+          git switch -c selftest/conflict-target
+          mkdir -p .fork-sync-selftest
+          printf 'target side\n' > .fork-sync-selftest/conflict.txt
+          git add .fork-sync-selftest/conflict.txt
+          git commit -m "test: create isolated sync conflict target"
+          git switch --detach "$dev_sha"
+          git switch -c selftest/conflict-source
+          mkdir -p .fork-sync-selftest
+          printf 'source side\n' > .fork-sync-selftest/conflict.txt
+          git add .fork-sync-selftest/conflict.txt
+          git commit -m "test: create isolated sync conflict source"
+          git switch selftest/conflict-target
+          if git merge --no-ff --no-commit selftest/conflict-source; then
+            echo "::error::The synthetic conflicting merge unexpectedly succeeded."
+            exit 1
+          fi
+          [[ -n "$(git diff --name-only --diff-filter=U)" ]]
+          git merge --abort
+          [[ -z "$(git status --porcelain)" ]]
+          echo "- Conflict fixture: merge conflict detected, aborted, and left no index changes." >> "$GITHUB_STEP_SUMMARY"
+
+          git switch --detach "$dev_sha"
+          git switch -c selftest/race-base
+          mkdir -p .fork-sync-selftest
+          printf 'validated base\n' > .fork-sync-selftest/race.txt
+          git add .fork-sync-selftest/race.txt
+          git commit -m "test: record isolated sync base"
+          recorded_sha="$(git rev-parse HEAD)"
+          printf 'moved base\n' > .fork-sync-selftest/race.txt
+          git add .fork-sync-selftest/race.txt
+          git commit -m "test: move isolated sync base"
+          current_sha="$(git rev-parse HEAD)"
+          if [[ "$recorded_sha" == "$current_sha" ]]; then
+            echo "::error::The synthetic base movement fixture did not move the ref."
+            exit 1
+          fi
+          echo "- Race fixture: recorded $recorded_sha, observed $current_sha, and detected the stale base." >> "$GITHUB_STEP_SUMMARY"
+
+  propose:
+    needs: prepare
+    if: needs.prepare.outputs.dev_sha != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      base_branch: ${{ steps.proposal.outputs.base_branch }}
+      source_branch: ${{ steps.proposal.outputs.source_branch }}
+      candidate_branch: ${{ steps.proposal.outputs.candidate_branch }}
+      base_ref_sha: ${{ steps.proposal.outputs.base_ref_sha }}
+      source_sha: ${{ steps.proposal.outputs.source_sha }}
+      candidate_sha: ${{ steps.proposal.outputs.candidate_sha }}
+      pr_number: ${{ steps.proposal.outputs.pr_number }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.dev_sha }}
+          fetch-depth: 0
+          token: ${{ github.token }}
+          persist-credentials: true
+
+      - name: Push an isolated synthetic candidate and create one test pull request
+        id: proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEV_SHA: ${{ needs.prepare.outputs.dev_sha }}
+          SIMULATE_INTERRUPTION: ${{ inputs.simulate_interruption }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_branch='test/sync-selftest-base'
+          source_branch='test/sync-selftest-source'
+          candidate_branch='test/sync-selftest-candidate'
+          fixture_path='.fork-sync-selftest/release-fixture.txt'
+          fixture_text='synthetic self-test fixture; not an upstream release'
+
+          git fetch --no-tags origin \
+            refs/heads/dev/modern-ui:refs/remotes/origin/dev/modern-ui
+          if [[ "$(git rev-parse refs/remotes/origin/dev/modern-ui)" != "$DEV_SHA" ]]; then
+            echo "::error::dev/modern-ui moved after self-test preparation. No test refs were created; rerun the self-test."
+            exit 1
+          fi
+
+          remote_sha() {
+            git ls-remote --heads origin "refs/heads/$1" | awk 'NR == 1 {print $1}'
+          }
+
+          base_ref_sha="$(remote_sha "$base_branch")"
+          if [[ -z "$base_ref_sha" ]]; then
+            git push origin "$DEV_SHA:refs/heads/$base_branch"
+            base_ref_sha="$DEV_SHA"
+          elif [[ "$base_ref_sha" != "$DEV_SHA" ]]; then
+            echo "::error::The existing self-test base branch differs from this validated base; it was left untouched."
+            exit 1
+          fi
+          git fetch --no-tags origin "refs/heads/$base_branch:refs/remotes/origin/$base_branch"
+
+          source_sha="$(remote_sha "$source_branch")"
+          if [[ -z "$source_sha" ]]; then
+            git switch --detach "$base_ref_sha"
+            git switch -c selftest/source-candidate
+            mkdir -p "$(dirname "$fixture_path")"
+            printf '%s\n' "$fixture_text" > "$fixture_path"
+            git add "$fixture_path"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "test: add isolated upstream sync fixture"
+            source_sha="$(git rev-parse HEAD)"
+            git push origin "HEAD:refs/heads/$source_branch"
+          else
+            git fetch --no-tags origin "refs/heads/$source_branch:refs/remotes/origin/$source_branch"
+            [[ "$(git show -s --format=%P "refs/remotes/origin/$source_branch")" == "$base_ref_sha" ]]
+            [[ "$(git show "refs/remotes/origin/$source_branch:$fixture_path")" == "$fixture_text" ]]
+          fi
+
+          candidate_sha="$(remote_sha "$candidate_branch")"
+          if [[ -z "$candidate_sha" ]]; then
+            git switch --detach "$base_ref_sha"
+            git switch -c selftest/sync-candidate
+            git merge --no-ff --no-commit "$source_sha"
+            [[ -n "$(git diff --cached --name-only)" ]]
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Merge isolated upstream sync self-test fixture"
+            candidate_sha="$(git rev-parse HEAD)"
+            git push origin "HEAD:refs/heads/$candidate_branch"
+          else
+            git fetch --no-tags origin "refs/heads/$candidate_branch:refs/remotes/origin/$candidate_branch"
+            [[ "$(git show -s --format=%P "refs/remotes/origin/$candidate_branch")" == "$base_ref_sha $source_sha" ]]
+            [[ "$(git rev-parse "refs/remotes/origin/$candidate_branch^{tree}")" == "$(git rev-parse "refs/remotes/origin/$source_branch^{tree}")" ]]
+          fi
+
+          prior_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state all \
+            --head "$candidate_branch" --base "$base_branch" \
+            --json number,state,url --jq '.[0] // empty')"
+          if [[ -n "$prior_pr" ]]; then
+            pr_number="$(jq -er '.number' <<<"$prior_pr")"
+            pr_state="$(jq -er '.state' <<<"$prior_pr")"
+            pr_url="$(jq -er '.url' <<<"$prior_pr")"
+            if [[ "$pr_state" == 'CLOSED' ]]; then
+              gh pr reopen "$pr_number" --repo "$GITHUB_REPOSITORY"
+            fi
+            echo "Reusing isolated test pull request: $pr_url" >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat > "$RUNNER_TEMP/sync-selftest-pr.md" <<'EOF'
+          This is a temporary workflow self-test. It contains only a synthetic fixture file and is based on `test/sync-selftest-base`.
+
+          No official upstream release or tag was created or modified. This PR must never target `main` or `dev/modern-ui`, and it is not intended to merge.
+          EOF
+            pr_url="$(gh pr create --repo "$GITHUB_REPOSITORY" \
+              --base "$base_branch" --head "$candidate_branch" \
+              --title 'TEST ONLY: upstream sync proposal self-test' \
+              --body-file "$RUNNER_TEMP/sync-selftest-pr.md")"
+            pr_number="$(gh pr view "$pr_url" --repo "$GITHUB_REPOSITORY" --json number --jq '.number')"
+            echo "Created isolated test pull request: $pr_url" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          {
+            echo "base_branch=$base_branch"
+            echo "source_branch=$source_branch"
+            echo "candidate_branch=$candidate_branch"
+            echo "base_ref_sha=$base_ref_sha"
+            echo "source_sha=$source_sha"
+            echo "candidate_sha=$candidate_sha"
+            echo "pr_number=$pr_number"
+          } >> "$GITHUB_OUTPUT"
+          if [[ "$SIMULATE_INTERRUPTION" == 'true' ]]; then
+            echo "Simulated an interruption after authenticated push and PR creation; the next run should reuse these refs and this PR." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  dispatch-ci:
+    needs: propose
+    if: inputs.simulate_interruption != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch Fork CI only when no run exists for this candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_BRANCH: ${{ needs.propose.outputs.candidate_branch }}
+          CANDIDATE_SHA: ${{ needs.propose.outputs.candidate_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          existing_run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow fork-ci.yml \
+            --branch "$CANDIDATE_BRANCH" --event workflow_dispatch --limit 10 \
+            --json databaseId,headSha,status,conclusion \
+            --jq "map(select(.headSha == \"$CANDIDATE_SHA\")) | .[0] // empty")"
+          if [[ -n "$existing_run" ]]; then
+            run_id="$(jq -er '.databaseId' <<<"$existing_run")"
+            run_status="$(jq -er '.status' <<<"$existing_run")"
+            echo "Reusing Fork CI run $run_id ($run_status) for $CANDIDATE_SHA." >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/fork-ci.yml/dispatches" \
+              -f "ref=$CANDIDATE_BRANCH"
+            echo "Dispatched Fork CI for $CANDIDATE_BRANCH at $CANDIDATE_SHA." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  verify-ci:
+    needs: [propose, dispatch-ci]
+    if: inputs.simulate_interruption != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Wait for all required Fork CI jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_BRANCH: ${{ needs.propose.outputs.candidate_branch }}
+          CANDIDATE_SHA: ${{ needs.propose.outputs.candidate_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id=''
+          for _ in $(seq 1 50); do
+            existing_run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow fork-ci.yml \
+              --branch "$CANDIDATE_BRANCH" --event workflow_dispatch --limit 10 \
+              --json databaseId,headSha,status,conclusion \
+              --jq "map(select(.headSha == \"$CANDIDATE_SHA\")) | .[0] // empty")"
+            if [[ -n "$existing_run" ]]; then
+              run_id="$(jq -er '.databaseId' <<<"$existing_run")"
+              run_status="$(jq -er '.status' <<<"$existing_run")"
+              if [[ "$run_status" == 'completed' ]]; then
+                break
+              fi
+            fi
+            sleep 20
+          done
+          [[ -n "$run_id" ]]
+          run_json="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" \
+            --json conclusion,jobs,url)"
+          [[ "$(jq -er '.conclusion' <<<"$run_json")" == 'success' ]]
+          checks="$(jq -c '[.jobs[] | select(.name == "application" or .name == "docker" or .name == "workflow-validation") | {name, conclusion}]' <<<"$run_json")"
+          [[ "$(jq -er 'length == 3 and all(.[]; .conclusion == "success")' <<<"$checks")" == 'true' ]]
+          run_url="$(jq -er '.url' <<<"$run_json")"
+          {
+            echo "### Synthetic candidate validation passed"
+            echo "- Candidate: $CANDIDATE_BRANCH ($CANDIDATE_SHA)"
+            echo "- Fork CI run: $run_url"
+            echo "- Required jobs: application, docker, workflow-validation"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup:
+    needs: [prepare, propose, dispatch-ci, verify-ci]
+    if: inputs.simulate_interruption != true && inputs.keep_fixtures != true && needs.verify-ci.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.dev_sha }}
+          fetch-depth: 0
+          token: ${{ github.token }}
+          persist-credentials: true
+
+      - name: Close the test PR and delete only verified self-test refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.propose.outputs.pr_number }}
+          BASE_BRANCH: ${{ needs.propose.outputs.base_branch }}
+          SOURCE_BRANCH: ${{ needs.propose.outputs.source_branch }}
+          CANDIDATE_BRANCH: ${{ needs.propose.outputs.candidate_branch }}
+          BASE_REF_SHA: ${{ needs.propose.outputs.base_ref_sha }}
+          SOURCE_SHA: ${{ needs.propose.outputs.source_sha }}
+          CANDIDATE_SHA: ${{ needs.propose.outputs.candidate_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BASE_BRANCH" == 'test/sync-selftest-base' ]]
+          [[ "$SOURCE_BRANCH" == 'test/sync-selftest-source' ]]
+          [[ "$CANDIDATE_BRANCH" == 'test/sync-selftest-candidate' ]]
+          git fetch --no-tags origin \
+            "refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH" \
+            "refs/heads/$SOURCE_BRANCH:refs/remotes/origin/$SOURCE_BRANCH" \
+            "refs/heads/$CANDIDATE_BRANCH:refs/remotes/origin/$CANDIDATE_BRANCH"
+          [[ "$(git rev-parse "refs/remotes/origin/$BASE_BRANCH")" == "$BASE_REF_SHA" ]]
+          [[ "$(git rev-parse "refs/remotes/origin/$SOURCE_BRANCH")" == "$SOURCE_SHA" ]]
+          [[ "$(git rev-parse "refs/remotes/origin/$CANDIDATE_BRANCH")" == "$CANDIDATE_SHA" ]]
+          gh pr close "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --comment 'Self-test passed. Closing and cleaning the isolated test refs; this PR was never intended to merge.'
+          git push origin --delete "$CANDIDATE_BRANCH" "$SOURCE_BRANCH" "$BASE_BRANCH"
+          echo "Closed PR #$PR_NUMBER and deleted only the three verified test refs." >> "$GITHUB_STEP_SUMMARY"
