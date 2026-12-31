@@ -73,7 +73,7 @@ jobs:
       - name: Run backend tests
         run: |
           mkdir -p junit
-          pytest --junitxml=junit/test-results.xml
+          pytest -rs --junitxml=junit/test-results.xml
 
   docker:
     name: docker
