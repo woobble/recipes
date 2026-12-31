@@ -9,6 +9,8 @@
 
 The Goal 00 baseline is upstream release `2.7.12` at `53a109d37087ebc96d10cb2dbcb05b62b338cd30`. Both fork branches were initially created at `b1d483b1b322296969e5083ff0cf447edb841488`, whose parent is the release tag commit. That setup commit adds only the initial sync workflow.
 
+After a protected promotion PR creates a merge commit on `main`, bring that exact `main` history back into `dev/modern-ui` through a protected PR before the next promotion. This keeps strict branch protection's up-to-date requirement satisfied while preserving the merge graph; do not push the permanent branch directly.
+
 ## Temporary branches
 
 Use `feature/*` for product work, `fix/*` for corrections, `sync/upstream-<tag>` for a validated stable upstream merge, and `release/*` for release preparation. Merge requests target `dev/modern-ui`, except a reviewed production release pull request, which targets `main`. No workflow pushes an upstream update to `main`.
@@ -57,4 +59,4 @@ After the cleanup audit, Dependabot security updates were enabled. Dependabot op
 | #5 | `dependabot/npm_and_yarn/vue3/multi-7c4e6dce03` | `2b651ef66e4d5d872973a21876ee82c613a6964e` | `@intlify/core-base` and `vue-i18n` updates |
 | #6 | `dependabot/npm_and_yarn/vue3/multi-6c0a73ff1a` | `29e7f1b09172e1f8783dbdbe17e9fb77c19eeeee` | `brace-expansion` update |
 
-The Goal 00 report and sync workflow authentication correction are on `feature/goal-00-report-finalization` in draft PR #7 targeting `dev/modern-ui`. This temporary branch remains while its PR is open and is covered by automatic deletion after merge.
+PR #7 merged the Goal 00 report and sync workflow authentication correction into `dev/modern-ui` at `b196dc9e1082b606b1c731c737b7173b7cc82b4f`; its feature branch was automatically deleted. PR #8 merged the signed baseline backports and PR #9 promoted the tested foundation to `main`. The six unique Dependabot branches listed above remain because their PRs #1–#6 are still open. Temporary baseline-comparison refs are retained only until their recorded test evidence is complete, then removed; no product changes from those refs are part of the permanent lines.

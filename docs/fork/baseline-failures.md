@@ -37,3 +37,24 @@ Every baseline failure is accounted for by an upstream application fix or an ups
 ## Collection and skipped tests
 
 All three controlled source trees collected 1,352 cases. The stable/fork comparison had 40 failures, 1,294 passes, and 18 skips. Upstream `develop` had 1,334 passes and the same 18 skips. The skipped tests are unchanged from the baseline; CI output is the source of the individual skip reasons. The backport candidate is compared against these counts by its application workflow result before integration.
+
+## Post-backport results
+
+The dedicated backport candidate restored the full suite without removing tests or introducing skips:
+
+| Source tree | CI run | Result |
+| --- | --- | --- |
+| Backport candidate | [52974697659](https://github.com/woobble/recipes/actions/runs/52974697659) | 1,334 passed, 18 skipped; Django checks, frontend build, Docker build, workflow validation passed |
+| Final PR #7 integration head | [52977185177](https://github.com/woobble/recipes/actions/runs/52977185177), [52977187220](https://github.com/woobble/recipes/actions/runs/52977187220) | 1,334 passed, 18 skipped; all three protected checks passed |
+| Promotion PR #9 head | [52978011587](https://github.com/woobble/recipes/actions/runs/52978011587), [52978101646](https://github.com/woobble/recipes/actions/runs/52978101646) | 1,334 passed, 18 skipped; `application`, `docker`, and `workflow-validation` passed |
+
+Collection remained 1,352 tests before and after the fixes. The 18 skips are all PostgreSQL-only search tests; fork CI uses SQLite. `pytest -rs` reported `requires PostgreSQL` for each:
+
+- `cookbook/tests/other/test_recipe_search_integration.py`: `test_food_trigram_finds_match`, `test_food_trigram_with_unaccent`, `test_keyword_trigram_finds_match`, `test_keyword_trigram_with_unaccent`, `test_unit_trigram_finds_match`, `test_unit_trigram_with_unaccent`.
+- `cookbook/tests/other/test_recipe_search_text.py`: `test_icontains_with_unaccent`, `test_icontains_without_unaccent`, `test_fulltext_finds_recipe`, `test_fulltext_always_applies_unaccent`, `test_fulltext_score_annotation`, `test_trigram_finds_similar`, `test_trigram_finds_misspelled`, `test_trigram_no_match_on_garbage`, `test_trigram_score_annotation`, `test_fulltext_plus_trigram`, `test_trigram_similarity_annotation_name`, `test_icontains_plus_unaccent_plus_trigram`.
+
+No new skip or xfail was introduced. The same 18 PostgreSQL-only skips were present in the stable and upstream `develop` comparisons.
+
+## TypeScript diagnostics
+
+`vue-tsc --build --noEmit` was run as an advisory step on the candidate and final PR head. It still reports existing diagnostics across generated model and route types, Vue component props, and plugin imports (about 1,166 diagnostic lines in roughly 94 files). No diagnostics were fixed as part of this stabilization task. The frozen Yarn install and production frontend build pass; `vue-tsc` does not replace the required production build.
