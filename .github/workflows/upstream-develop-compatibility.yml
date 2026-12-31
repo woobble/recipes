@@ -119,7 +119,7 @@ jobs:
           python -m pip install -r requirements.txt
           python manage.py check
           python manage.py collectstatic --noinput
-          pytest
+          pytest -rs
 
       - name: Build the Docker image without publishing it
         if: steps.merge.outputs.changed == 'true'
@@ -129,7 +129,7 @@ jobs:
         if: steps.merge.outputs.changed == 'true'
         uses: docker://rhysd/actionlint:1.7.12
         with:
-          args: -color .github/workflows/fork-ci.yml .github/workflows/fork-upstream-sync.yml .github/workflows/upstream-develop-compatibility.yml
+          args: -color .github/workflows/fork-ci.yml .github/workflows/fork-upstream-sync.yml .github/workflows/fork-upstream-sync-selftest.yml .github/workflows/upstream-develop-compatibility.yml
 
       - name: Validate repository YAML configuration
         if: steps.merge.outputs.changed == 'true'
