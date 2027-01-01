@@ -5,32 +5,27 @@
 The approved specification is imported verbatim and the design-dependent
 architecture review is complete. No product UI, frontend business logic or
 backend behavior was changed. The repository owner manually re-enabled GitHub
-Actions. On 2027-01-01 UTC, the `Fork CI` workflow was successfully dispatched
-on `52abe3e27b930ac015808c02dcbff4dfc1f55c1b`; `application`, `docker`, and
-`workflow-validation` all passed in run `53160688065`. The Docker job built an
-image without publishing it.
-
-PR [#25](https://github.com/woobble/recipes/pull/25) is ready for review, but
-GitHub's protected merge command did not recognize those dispatch check runs
-in the PR's required-check rollup and refused the merge. Repository
-auto-merge is disabled. A signed report-only commit is being pushed so the
-normal feature-branch push and PR-synchronize events can run Fork CI on the
-new head. Integration remains protected; no check or admin bypass was used,
-and `main` remains unchanged.
+Actions after the repository returned HTTP 422 for workflow dispatch. The
+restriction was resolved on 2027-01-01 UTC; normal push and PR checks now run.
+PR [#25](https://github.com/woobble/recipes/pull/25) merged into
+`dev/modern-ui` at `6532a5f18d5ed181ed1a06373450e29e23868d98` after all
+required PR checks passed. CI also passed on the resulting development head.
+The Docker job built an image without publishing it. No branch protection was
+bypassed, and `main` remains unchanged.
 
 The source attachment and committed copy have the same SHA-256:
 `1af292abc6ba4012a11ce23b66fc87dea838315712f22c8de56a1777bd7e5bb3`.
 
 ## Exact repository state
 
-Baseline audit date: 2026-12-31 UTC. Design-spec reconciliation and final
-repository verification: 2027-01-01 UTC.
+Baseline audit date: 2026-12-31 UTC. Design-spec reconciliation and protected
+integration verification: 2027-01-01 UTC.
 
-| Ref | Verified baseline SHA | State at report preparation |
+| Ref | SHA at Goal 01 integration | State |
 |---|---|---|
-| `main` / `origin/main` | `c67abc92375e462d31b901f45df1be21604897cb` | Protected production branch; Goal 01 PR does not target it |
-| `dev/modern-ui` / `origin/dev/modern-ui` | `035dee3c3812b64392b699f3eaf0b3c486259e64` | Protected PR #25 base before merge |
-| `feature/goal-01-frontend-baseline` | Started at `035dee3c3812b64392b699f3eaf0b3c486259e64` | Contains the signed Goal 01 commits; final pushed head is recorded in PR #25 |
+| `main` / `origin/main` | `c67abc92375e462d31b901f45df1be21604897cb` | Protected production branch; unchanged by Goal 01 |
+| `dev/modern-ui` / `origin/dev/modern-ui` | `6532a5f18d5ed181ed1a06373450e29e23868d98` | PR #25 protected merge commit |
+| `feature/goal-01-frontend-baseline` | `bc85da5e5ec04c01d757f5a2f7ce91e3b6904e1b` | Deleted after successful integration |
 | `upstream/develop` | `5fe79d43ff61c7d7e1ba6bea66ebf6e9a2dbc924` | Read-only compatibility comparison |
 | Upstream stable release `2.7.12` | tag commit `53a109d37087ebc96d10cb2dbcb05b62b338cd30` | Latest non-prerelease release at verification |
 
@@ -203,23 +198,27 @@ Signed commits on this branch:
   reconciliation.
 - `52abe3e27b930ac015808c02dcbff4dfc1f55c1b` — documented the temporary
   Actions restriction and protected-integration blocker.
+- `bc85da5e5ec04c01d757f5a2f7ce91e3b6904e1b` — recorded Actions recovery and
+  successful protected PR validation.
 
-Each local commit is SSH-signed with the configured ED25519 key and was
-verified by `git verify-commit`. PR [#25](https://github.com/woobble/recipes/pull/25)
-targets `dev/modern-ui`; it is the existing protected integration vehicle.
-At pushed head `e63ebf51cbe437dc4330d8470d9e166dbc48823e`, `application`,
-`docker` and `workflow-validation` passed in push run `53041359727` and PR
-run `53041366569`. The Docker job did not publish an image. Those runs predate
-the specification import and do not validate the current PR head. The
-restriction resolution was validated by successful workflow-dispatch run
-`53160688065` at `52abe3e27b930ac015808c02dcbff4dfc1f55c1b`: `application`
-(job `164620346473`), `docker` (job `164620346583`) and
-`workflow-validation` (job `164620346164`). These check runs had the correct
-required names and app ID, but the protected PR merge command still reported
-the base branch policy unmet and the PR check rollup was empty. Auto-merge
-could not be enabled because the repository setting rejects it. Therefore
-those dispatch checks are not treated as sufficient for integration; the
-normal push/PR event checks on the report-updated head must pass before merge.
+Each local commit is SSH-signed with the configured ED25519 key and verified
+by `git verify-commit`. PR [#25](https://github.com/woobble/recipes/pull/25)
+merged through the protected PR workflow. The first dispatch run after Actions
+was re-enabled, `53160688065`, passed all three jobs on
+`52abe3e27b930ac015808c02dcbff4dfc1f55c1b`, but did not satisfy the PR's
+required-check rollup. After a signed report update triggered normal push and
+PR events, both runs passed on `bc85da5e5ec04c01d757f5a2f7ce91e3b6904e1b`:
+
+- PR run [`53161491880`](https://github.com/woobble/recipes/actions/runs/53161491880): `application` (job `164622846003`), `docker` (job `164622846084`) and `workflow-validation` (job `164622845790`).
+- Push run [`53161487228`](https://github.com/woobble/recipes/actions/runs/53161487228): `application` (job `164622831725`), `docker` (job `164622832069`) and `workflow-validation` (job `164622831954`).
+
+GitHub then reported the PR check rollup clean and accepted the protected
+merge at `6532a5f18d5ed181ed1a06373450e29e23868d98`. CI passed on the resulting
+`dev/modern-ui` head in push run
+[`53162061465`](https://github.com/woobble/recipes/actions/runs/53162061465):
+`application` (job `164624636952`), `docker` (job `164624637297`) and
+`workflow-validation` (job `164624637435`). Docker builds were local to CI and
+were not published. Strict required checks remained enabled throughout.
 
 ## Remaining limitations and Goal 02 recommendation
 
