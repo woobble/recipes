@@ -7,7 +7,8 @@
     "test:smoke": "playwright test specs/smoke.spec.ts",
     "test:accessibility": "playwright test specs/accessibility.spec.ts",
     "test:performance": "playwright test specs/performance.spec.ts",
-    "capture:baseline": "playwright test specs/visual-baseline.spec.ts"
+    "capture:baseline": "playwright test specs/visual-baseline.spec.ts",
+    "build:brand-assets": "node ./generate-brand-assets.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

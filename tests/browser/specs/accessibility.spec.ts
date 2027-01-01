@@ -25,6 +25,7 @@ async function setAppearance(page, mode: 'Light' | 'Dark') {
 }
 
 test('record axe accessibility findings for representative pages', async ({page}) => {
+  test.setTimeout(120_000)
   await page.setViewportSize({width: 1280, height: 900})
   await page.goto('/account/login')
   await expect(page.getByLabel('Username')).toBeVisible()
@@ -38,6 +39,19 @@ test('record axe accessibility findings for representative pages', async ({page}
   }))}]
 
   await login(page)
+  await page.locator('.v-app-bar .v-avatar').click()
+  await page.getByText('About and legal information', {exact: true}).last().click()
+  const aboutResult = await new AxeBuilder({page}).analyze()
+  reports.push({label: 'about-legal', theme: 'light', violations: aboutResult.violations.map(item => ({
+    id: item.id,
+    impact: item.impact,
+    help: item.help,
+    helpUrl: item.helpUrl,
+    nodes: item.nodes.map(node => ({target: node.target, summary: node.failureSummary})),
+  }))})
+  await page.getByRole('button', {name: 'Close', exact: true}).click()
+  await expect(page.getByRole('heading', {name: 'About and legal information'})).toBeHidden()
+
   const screens = [
     ['home', '/'],
     ['library', '/advanced-search'],
