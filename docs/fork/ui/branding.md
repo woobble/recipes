@@ -1,10 +1,32 @@
 # Branding implementation
 
+## Goal 03b logo correction (owner approved)
+
+The Goal 03 mark combined a recipe page and cooking vessel; the paths
+overlapped and read as a broken silhouette. Goal 03b replaces that artwork
+with an original pot-only mark. The approved mark has a centered knob, a
+separate lid, one vessel body and simple handles. It contains no recipe-page
+shape. The actual rendered mark and wordmark variants are in the
+[approved branding overview](assets/goal-03-branding/branding-overview.png).
+
+The application owner approved the rendered replacement. The active branding
+overview now uses the approved review sheet; the old Goal 03 sheet remains as
+`assets/goal-03-branding/branding-overview-goal03-original.png` for historical
+reference.
+
+`cookbook/static/assets/modern-ui/tandoor-mark-source.svg` is now the sole
+geometry source. The isolated browser generator reads its `lid` and `vessel`
+paths to produce every light, dark, monochrome, wordmark and maskable SVG
+variant and each raster favicon/PWA icon. Do not edit generated variants by
+hand. The wordmark text stays lowercase `tandoor` in Inter. Existing runtime
+branding selection, custom logos, navigation preferences, manifest identity,
+and PWA paths are unchanged.
+
 ## Identity and attribution
 
 The application display name is **Tandoor**. **Tandoor Modern** is the owner-approved working designation for this independent fork. Public interfaces identify the fork as unofficial; nothing in this implementation claims upstream maintenance, endorsement, or trademark permission. See the [branding amendment](branding-amendment.md) for scope and legal limits.
 
-The original design specification remains unchanged. The horizontal wordmark is lowercase `tandoor`; the running Vue and Django interfaces render its text in the existing locally bundled Inter family. The brand icon has light, dark, and monochrome vector variants. The design is a compact recipe page and cooking vessel composition, with no imported upstream or third-party artwork.
+The original design specification remains unchanged. The horizontal wordmark is lowercase `tandoor`; the running Vue and Django interfaces render its text in the existing locally bundled Inter family. The brand icon has light, dark, and monochrome vector variants. The approved artwork is a compact cooking pot with a visibly separate lid and vessel, with no imported upstream or third-party artwork.
 
 ## Assets
 
@@ -17,43 +39,50 @@ Canonical sources live at `cookbook/static/assets/modern-ui/` and are imported b
 | `tandoor-mark-mono.svg` | Single-color mark |
 | `tandoor-wordmark-light.svg`, `tandoor-wordmark-dark.svg` | Horizontal vector wordmark source |
 | `tandoor-mark-maskable.svg` | Full-bleed PWA safe-area source |
+| `tandoor-mark-source.svg` | Sole canonical lid and vessel geometry source for generated variants |
 | `tandoor-icon-{32,128,144,180,192,512}.png` | Raster favicon, tile, and PWA sizes |
 | `tandoor-icon-maskable-512.png` | Maskable PWA icon |
 
-The PNGs are reproducibly rendered from the SVG files by the isolated Playwright test workspace:
+All variants and PNGs are reproducibly rendered from the canonical SVG by the isolated Playwright test workspace:
 
 ```sh
 LD_LIBRARY_PATH=/tmp/goal02-browser-deps/rootfs/usr/lib/x86_64-linux-gnu \
   npm --prefix tests/browser run build:brand-assets
 ```
 
-To regenerate the review sheet in the repository:
+To regenerate a review sheet in a temporary directory, inspect it, and update the overview after approval:
 
 ```sh
-BRAND_PREVIEW_DIR="$PWD/docs/fork/ui/assets/goal-03-branding" \
+BRAND_PREVIEW_DIR=/tmp/recipes-brand-review \
 LD_LIBRARY_PATH=/tmp/goal02-browser-deps/rootfs/usr/lib/x86_64-linux-gnu \
   npm --prefix tests/browser run build:brand-assets
 ```
 
-The [branding overview](assets/goal-03-branding/branding-overview.png) shows the light, dark, monochrome, and wordmark variants. The final SVG source was hand-authored for this fork with an assistant-generated visual exploration as reference. No upstream or third-party artwork was copied or traced, and no externally sourced image is bundled. No separate asset license file is added; the assets remain within this repository's distribution and its existing notices. That treatment is not legal advice or trademark clearance.
+After owner approval, copy `/tmp/recipes-brand-review/branding-review-sheet.png`
+to `docs/fork/ui/assets/goal-03-branding/branding-overview.png` and preserve
+the previous overview under its historical filename.
 
-SHA-256 checksums for the tracked canonical artwork and generated icons:
+The [approved branding overview](assets/goal-03-branding/branding-overview.png) shows the replacement on white, dark and existing gold navigation backgrounds, in standalone light/dark/monochrome/maskable forms and at 16, 24, 32, 48, 128 and 512 px. The superseded Goal 03 artwork is preserved at `assets/goal-03-branding/branding-overview-goal03-original.png`. The approved sheet was generated by Chromium with the repository's bundled Inter WOFF2. The SVG source was hand-authored for this fork. No upstream or third-party artwork was copied or traced, and no externally sourced image is bundled. No separate asset license file is added; the assets remain within this repository's distribution and its existing notices. That treatment is not legal advice or trademark clearance.
+
+SHA-256 checksums for the approved canonical artwork and generated icons:
 
 | File | SHA-256 |
 | --- | --- |
-| `tandoor-icon-128.png` | `067dcfbdc56028d632d57142aa42c95e5816e321a763f312546584204d8fee7d` |
-| `tandoor-icon-144.png` | `d70fadd557fd46aa20206b583844d6633246fec907250ab49832cec5634a17bb` |
-| `tandoor-icon-180.png` | `30af97d4031fdc055eb1456b5f72e8cc6d55d22cd0d5f48fd609f2a01bf96696` |
-| `tandoor-icon-192.png` | `9ab3c2cef347e6fcb9f0f49763b9c1dabb1e52b28257fa9f65418587609173b0` |
-| `tandoor-icon-32.png` | `6d7f6fe9348985710fb1107124e73a113fc5178b28ab8e40226c3f4ad0c96667` |
-| `tandoor-icon-512.png` | `12d8a777dee478d35918b2cc71747dfa5f1d3a7456979625416dfa7c372e85ad` |
-| `tandoor-icon-maskable-512.png` | `c4eb6758dfede10d5b56dad62ddf9e692fcba3e8abcfdf009c6db97b45a6701c` |
-| `tandoor-mark-dark.svg` | `0c9cf2efb224a8a1bd3d9c58762e4ee344f636ed8e6b5cac8657e285fb99d791` |
-| `tandoor-mark-light.svg` | `07d86b9ff3c3f580c865635eb5e0b9516a134780c332d35ee05d57dd1cb30d98` |
-| `tandoor-mark-maskable.svg` | `b7f37d5bf85f8b8e0c501a61539ef532f979c14a01bebfb5d36f251457d4d0c0` |
-| `tandoor-mark-mono.svg` | `e07b0dd8341446cef758dd37ae5820f2671d2368bb966e0330b0ef3a9f6407d6` |
-| `tandoor-wordmark-dark.svg` | `5dfa081216de640c85e4006484b4d5cad23141b85ff7bfe6e9c892e5d76cd30e` |
-| `tandoor-wordmark-light.svg` | `d5472894e0bf9d500d9952a6c4d530207c92efe10e2d9efd202495a08d4a1dca` |
+| `tandoor-mark-source.svg` | `6d0a99ec58c1cd9dd849cf8d4329d2804218ea103385d11cff660118894f8a3e` |
+| `tandoor-icon-32.png` | `2fe383798bbf36c0d7fd29e2a3201356b53d1772daa3b99a2f5a33ad0f80088b` |
+| `tandoor-icon-128.png` | `df5994dfee6c0b5931e3fb5f8050d8d020f04b71bee0dfaf5c2f14ebd020f63b` |
+| `tandoor-icon-144.png` | `d0bf1367d8083c44976fcaa42d11b227d3d6fa9d6f4df74dfdce5873391ce9a6` |
+| `tandoor-icon-180.png` | `bab1c72659b3185fafcf78e8605e114ece65525c52d6686fe498923222b2d024` |
+| `tandoor-icon-192.png` | `f6ac7ca502d6e89f2ebd0d64ee213be3bb11a028404c400f2d20c28b17fee1c4` |
+| `tandoor-icon-512.png` | `c583a5a794ef1f39277b473c6981de83a4898ccf9601475daf0418ffd0ff9018` |
+| `tandoor-icon-maskable-512.png` | `90f8603504b81d1a62cc67270021f168aa84b953db0153eb89716dc818a2cdb6` |
+| `tandoor-mark-dark.svg` | `f85de6412c9444cb8c2a3ffcfd3469d84b74af3c3f62f46081d2c299226ee01b` |
+| `tandoor-mark-light.svg` | `a8884c2893acd866b6dd8542bfcc18f29fd9fcc1b0dcc29c3281470885c1f491` |
+| `tandoor-mark-maskable.svg` | `35e539127ff46cceb4613d757c9f82b6707bb4128b334e8ba3362c8a00edc280` |
+| `tandoor-mark-mono.svg` | `5e8e73861c3492bdf3a1b76413e360b335180cd7c16adabb21d9907c818026e3` |
+| `tandoor-wordmark-dark.svg` | `9941f5747853bed63a9b032dbe748c52de81b1d37986f1adc8e55244ab7d0f3e` |
+| `tandoor-wordmark-light.svg` | `20bf0c1c673e5cfe1db69f13b36053487438af1bed3eec692242a9eea56166d0` |
+| Approved `branding-overview.png` | `5796799ce773e49ecf30773f09685def8215772a21e1cdc1ab8cb3ad97ddfb20` |
 
 ## Build provenance
 
