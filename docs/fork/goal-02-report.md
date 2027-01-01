@@ -116,12 +116,38 @@ remain under `/tmp/recipes-goal02-browser-final3/` and are not tracked.
 
 ## Protected integration record
 
-Changes are prepared on `feature/goal-02-design-system` for a protected PR
-targeting `dev/modern-ui`. Required checks remain `application`, `docker` and
-`workflow-validation`. The final PR head, signed commit IDs, required-check
-run IDs, protected merge SHA, resulting development head, post-merge CI and
-temporary-branch cleanup are recorded in the final integration report. No
-change in this work is intended for `main`.
+The feature was integrated by [PR #28](https://github.com/woobble/recipes/pull/28)
+into `dev/modern-ui` with merge commit
+`0411ff27047cef61ba4a80da7474c28f86fe2ac1`. Its exact feature head was
+`20d077ba10f908efb9e00d1613a22bee2154439e`. GitHub deleted the remote
+`feature/goal-02-design-system` branch after the protected merge.
+
+All Goal 02 commits were verified as signed (`git verify-commit` reported
+Good/valid SSH signatures):
+
+| Purpose | Signed commit |
+|---|---|
+| Semantic theme, tokens, local font assets and shared styling | `b0af74db69350a784a2b9912b699f80206ad5839` |
+| Light/Dark/System preference and bootstrap behavior | `e0a68716e2b4380ca04a7d4702a231f45eba4efd` |
+| Browser regression coverage | `6ddf8c4c916fe787f231b750bc185a62c6312265` |
+| Design system and validation documentation | `701f02c0bb7037f043fe5264fcdaf4a0cc324125` |
+| Signed refresh from the latest protected development base | `8e3a0ea1b5bfe7e7da66a36d01b0fff1426d5454` |
+| Record the updated base before PR submission | `20d077ba10f908efb9e00d1613a22bee2154439e` |
+
+Required check names stayed `application`, `docker` and
+`workflow-validation`; all three passed on the exact PR head in both the
+push-triggered [run 53177771393](https://github.com/woobble/recipes/actions/runs/53177771393)
+and PR-triggered [run 53177809220](https://github.com/woobble/recipes/actions/runs/53177809220).
+After merge, all three passed on `0411ff27047cef61ba4a80da7474c28f86fe2ac1`
+in [post-merge run 53178319253](https://github.com/woobble/recipes/actions/runs/53178319253).
+No production image was published. Local and GitHub Docker checks were
+non-publishing.
+
+At the protected integration point `dev/modern-ui` was
+`0411ff27047cef61ba4a80da7474c28f86fe2ac1`; `main` remained
+`c67abc92375e462d31b901f45df1be21604897cb`. A separate signed documentation
+closeout records these final test and integration identifiers without
+changing application files.
 
 ## Recommended next scope
 
