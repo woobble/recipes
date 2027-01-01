@@ -133,6 +133,7 @@ Good/valid SSH signatures):
 | Design system and validation documentation | `701f02c0bb7037f043fe5264fcdaf4a0cc324125` |
 | Signed refresh from the latest protected development base | `8e3a0ea1b5bfe7e7da66a36d01b0fff1426d5454` |
 | Record the updated base before PR submission | `20d077ba10f908efb9e00d1613a22bee2154439e` |
+| Record Goal 02 CI closeout evidence | `84be13f688a0c34c6b73f7acd2d7b0bd2459a0b6` |
 
 Required check names stayed `application`, `docker` and
 `workflow-validation`; all three passed on the exact PR head in both the
@@ -152,15 +153,27 @@ GitHub rejected rerunning that cancelled attempt, so the supported
 `workflow_dispatch` trigger was run once against the identical report head
 `dec023a33c37d77e95aed0128b36f76dc0cf6f17`. Run
 [53181286040](https://github.com/woobble/recipes/actions/runs/53181286040)
-passed `application`, `docker` and `workflow-validation`. This verifies the
-report tree but does not replace PR checks: PR #30 remains gated by its
-configured required checks on the final report head.
+passed `application`, `docker` and `workflow-validation` on the same report
+tree. PR #30 then passed all three configured required checks on its final
+head `84be13f688a0c34c6b73f7acd2d7b0bd2459a0b6` in
+[PR run 53182010622](https://github.com/woobble/recipes/actions/runs/53182010622)
+and merged through the protected workflow as
+`6b02ba3e1c0b493cd00665d1f6e7ceec062e5c43`. Post-merge Fork CI passed all
+three required checks on that merge commit in
+[run 53182517188](https://github.com/woobble/recipes/actions/runs/53182517188).
 
-At the protected integration point `dev/modern-ui` was
+The merge also triggered the existing non-production Preview Image workflow.
+[Run 53182517195](https://github.com/woobble/recipes/actions/runs/53182517195)
+published `ghcr.io/woobble/recipes:sha-6b02ba3e1c0b493cd00665d1f6e7ceec062e5c43`
+with digest `sha256:4ac74d7c537208be334127b2414f844214899ed722015674c2f079efa6685a10`
+and updated the `preview` tag. The workflow set `latest=false`; no production
+tag or production image was published.
+
+At Goal 02 implementation PR #28 integration, `dev/modern-ui` was
 `0411ff27047cef61ba4a80da7474c28f86fe2ac1`; `main` remained
-`c67abc92375e462d31b901f45df1be21604897cb`. A separate signed documentation
-closeout records these final test and integration identifiers without
-changing application files.
+`c67abc92375e462d31b901f45df1be21604897cb`. PR #30 later advanced
+`dev/modern-ui` to `6b02ba3e1c0b493cd00665d1f6e7ceec062e5c43`; both permanent
+branches remain protected.
 
 ## Recommended next scope
 
