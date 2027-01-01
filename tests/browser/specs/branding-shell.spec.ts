@@ -6,7 +6,7 @@ const user = {username: 'goal01-admin', password: 'baseline-test-password'}
 const artifactDir = process.env.UI_ARTIFACT_DIR ?? '/tmp/recipes-goal01-browser-artifacts'
 
 async function capture(page, name: string) {
-  const directory = path.join(artifactDir, 'screenshots', 'goal03')
+  const directory = path.join(artifactDir, 'screenshots', 'goal03b')
   await mkdir(directory, {recursive: true})
   await page.screenshot({path: path.join(directory, name), fullPage: true, animations: 'disabled', caret: 'hide'})
 }
@@ -204,5 +204,49 @@ test('custom space logo remains the selected image through appearance changes', 
 
   await chooseAppearance(page, 'Dark')
   await expect(customImage).toHaveAttribute('src', customLogo)
+  await capture(page, 'custom-space-logo-dark.png')
   await chooseAppearance(page, 'Light')
+})
+
+test('corrected branding renders on authentication, gold navigation, and dark shell', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 900})
+  await page.emulateMedia({colorScheme: 'light'})
+  await page.goto('/account/login')
+  await expect(page.locator('.modern-brand-lockup__mark')).toBeVisible()
+  await expect(page.locator('.modern-brand-lockup__wordmark')).toHaveText('tandoor')
+  await expect(page.locator('.modern-brand-lockup__wordmark')).toHaveCSS('font-family', /Inter/)
+  await capture(page, 'authentication-light-desktop.png')
+
+  await login(page)
+  await chooseAppearance(page, 'Light')
+  const lockup = page.locator('.modern-brand-lockup')
+  await expect(lockup).toHaveAttribute('data-brand-variant', 'light')
+  await expect(page.locator('.v-app-bar')).toHaveCSS('background-color', 'rgb(221, 191, 134)')
+  await capture(page, 'shell-light-gold-navigation-desktop.png')
+
+  await page.locator('.v-app-bar .v-avatar').click()
+  await page.getByText('About and legal information', {exact: true}).last().click()
+  await capture(page, 'about-light-gold-navigation-desktop.png')
+  await page.getByRole('button', {name: 'Close', exact: true}).click()
+
+  await page.route('**/api/space/current/', async route => {
+    const response = await route.fetch()
+    const space = await response.json()
+    await route.fulfill({response, json: {...space, nav_bg_color: '#1D221E'}})
+  })
+  await page.reload()
+  await expect(lockup).toHaveAttribute('data-brand-variant', 'dark')
+  await chooseAppearance(page, 'Dark')
+  await expect(lockup).toHaveAttribute('data-brand-variant', 'dark')
+  const darkMarkSource = await lockup.locator('img').getAttribute('src')
+  expect(decodeURIComponent(darkMarkSource ?? '')).toContain('#A4CDA9')
+  await capture(page, 'shell-dark-desktop.png')
+
+  await page.locator('.v-app-bar .v-avatar').click()
+  await page.getByText('About and legal information', {exact: true}).last().click()
+  await capture(page, 'about-dark-desktop.png')
+  await page.unroute('**/api/space/current/')
+  await chooseAppearance(page, 'Light')
+  await page.reload()
+  await expect(lockup).toHaveAttribute('data-brand-variant', 'light')
 })

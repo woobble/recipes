@@ -270,7 +270,9 @@ test('rendered palette and component geometry meet the design targets', async ({
     expect(metrics.buttonRadius).toBe(8)
     expect(metrics.cardRadius).toBe(12)
     renderedChecks.push({mode, ...metrics})
-    await expect(notification).toBeHidden({timeout: 3_000})
+    // The success message is 1.5 seconds long, but Vuetify can keep the first
+    // item visible while queued update messages and its leave transition run.
+    await expect(notification).toBeHidden({timeout: 8_000})
   }
 
   const artifactDir = process.env.UI_ARTIFACT_DIR ?? '/tmp/recipes-goal01-browser-artifacts'
