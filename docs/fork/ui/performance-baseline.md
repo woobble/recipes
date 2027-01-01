@@ -1,0 +1,80 @@
+# Performance baseline
+
+The approved specification requires equivalent datasets, device profiles and
+build configuration for comparisons, and prohibits claiming an improvement
+without measurement. The observations below are the recorded comparison
+baseline only; they do not imply a performance target or expected gain.
+
+## Controlled build measurement
+
+The production frontend build completed successfully on the audited tree.
+Vite processed 1,415 modules in approximately 4.2 seconds in the local
+Playwright runner; this is one build observation, not a statistically
+controlled benchmark. The build emitted 188 files totaling 6,712,714 bytes:
+
+| Output | File count | Bytes |
+|---|---:|---:|
+| JavaScript | 148 | 4,964,139 |
+| CSS | 23 | 593,741 |
+| Font files (`.eot`, `.woff`, `.woff2`, `.ttf`) | 12 | 1,070,776 |
+| SVG | 3 | 35,562 |
+| JSON manifest | 1 | 48,342 |
+| Web manifest | 1 | 154 |
+
+The main JavaScript asset was 2,136,490 bytes and main CSS was 482,663 bytes.
+No source-map files were emitted. The PWA worker precached 171 entries
+(approximately 5.4 MiB). Build output includes warnings about a chunk over
+500 kB, `eval` in `mavon-editor`, a locale dynamic import that cannot be
+statically analyzed, Vite config loader compatibility and deprecated PWA
+`inlineDynamicImports` configuration. They are baseline observations, not
+optimization tasks in this goal.
+
+## Browser observations
+
+Use the synthetic disposable SQLite fixture and local Django runserver with a
+production Vite bundle. At 1280 × 900, one first navigation and four warmed
+direct navigations were recorded per route, with cache enabled, service
+workers blocked and visible content readiness asserted. The warm median uses
+the middle two of four samples.
+
+| Page | Warm median to visible fixture content | First navigation request count | First navigation transferred bytes |
+|---|---:|---:|---:|
+| Home | 479 ms | 32 | 44,369 |
+| Recipe library | 376 ms | 33 | 47,892 |
+| Recipe detail | 539 ms | 40 | 75,705 |
+
+First navigation DOM-content-loaded/load event timings were 141/168 ms for
+home, 139/142 ms for library and 78/92 ms for recipe detail. The
+measurement artifact includes every sample and resource type. Timings are
+single-machine local observations with a warm browser cache, not network or
+population performance estimates.
+
+## Environment and reproduction
+
+Recorded host: Chromium 161.0.8219.4, Node 22.22.1, Linux
+`7.0.0-56-generic x64`, Intel Xeon W-2133 (8 logical CPUs), 15 GiB memory.
+The fixture has synthetic recipes with and without images, a long title,
+ingredient groups, two steps, a cookbook, meal plan, shopping list, pantry,
+three roles and two spaces. Database and media are temporary and removed by
+the test runner.
+
+```sh
+LD_LIBRARY_PATH=/tmp/goal01-browser-deps/usr/lib/x86_64-linux-gnu \
+PYTHON=/tmp/goal01-browser-env/bin/python \
+UI_ARTIFACT_DIR=/tmp/recipes-goal01-browser-performance \
+npm --prefix tests/browser run test:performance
+```
+
+Build sizes can be recalculated from `cookbook/static/vue3` after
+`cd vue3 && yarn install --frozen-lockfile && yarn build`. The production
+bundle's bytes and file grouping should be captured with each later baseline;
+do not compare gzip sizes from the terminal output with the raw-byte totals
+above.
+
+## Limits
+
+This baseline does not isolate cold-cache behavior, remote database latency,
+production proxy/CDN behavior, concurrent users, low-end mobile devices or
+image CDN performance. Browser fixture meal-plan dates are relative to the
+run date, so screenshots should be compared with the recorded capture time.
+No production code was changed to optimize these results.

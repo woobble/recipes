@@ -1,0 +1,16 @@
+{
+  "name": "tandoor-browser-baseline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test specs/smoke.spec.ts",
+    "test:accessibility": "playwright test specs/accessibility.spec.ts",
+    "test:performance": "playwright test specs/performance.spec.ts",
+    "capture:baseline": "playwright test specs/visual-baseline.spec.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
+  }
+}
