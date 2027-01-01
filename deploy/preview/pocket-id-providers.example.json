@@ -1,0 +1,16 @@
+{
+  "openid_connect": {
+    "OAUTH_PKCE_ENABLED": true,
+    "APPS": [
+      {
+        "provider_id": "preview",
+        "name": "Pocket ID Preview",
+        "client_id": "REPLACE_WITH_PREVIEW_CLIENT_ID",
+        "secret": "REPLACE_WITH_PREVIEW_CLIENT_SECRET",
+        "settings": {
+          "server_url": "https://id.example.invalid"
+        }
+      }
+    ]
+  }
+}

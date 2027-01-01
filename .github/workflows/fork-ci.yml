@@ -115,7 +115,7 @@ jobs:
       - name: Lint GitHub Actions workflows
         uses: docker://rhysd/actionlint:1.7.12
         with:
-          args: -color .github/workflows/fork-ci.yml .github/workflows/fork-upstream-sync.yml .github/workflows/fork-upstream-sync-selftest.yml .github/workflows/upstream-develop-compatibility.yml
+          args: -color .github/workflows/fork-ci.yml .github/workflows/fork-upstream-sync.yml .github/workflows/fork-upstream-sync-selftest.yml .github/workflows/upstream-develop-compatibility.yml .github/workflows/preview-image.yml
 
       - uses: actions/setup-python@v7
         with:
@@ -131,6 +131,7 @@ jobs:
           paths = [
               Path(".github/dependabot.yml"),
               Path("mkdocs.yml"),
+              Path("deploy/preview/compose.yml"),
               *Path("docs/install/docker").glob("*/docker-compose.yml"),
               *Path("docs/install/k8s").glob("*.yaml"),
           ]

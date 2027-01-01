@@ -1,0 +1,273 @@
+name: Publish Preview Image
+
+on:
+  push:
+    branches:
+      - dev/modern-ui
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Optional full commit SHA already integrated in dev/modern-ui
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-image-${{ github.repository }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: validate-source-and-ci
+    if: github.repository == 'woobble/recipes' && github.ref == 'refs/heads/dev/modern-ui'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      source_sha: ${{ steps.validate.outputs.source_sha }}
+      ci_run_id: ${{ steps.validate.outputs.ci_run_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify integration source and required CI
+        id: validate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SHA: ${{ github.sha }}
+          REQUESTED_SHA: ${{ inputs.source_sha }}
+          EVENT_REF: ${{ github.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_REF" != "refs/heads/dev/modern-ui" ]]; then
+            echo "::error::Preview publishing is only permitted from dev/modern-ui."
+            exit 1
+          fi
+
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            source_sha="$EVENT_SHA"
+          elif [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            source_sha="${REQUESTED_SHA:-$EVENT_SHA}"
+          else
+            echo "::error::Unsupported event; pull requests and synthetic branches cannot publish."
+            exit 1
+          fi
+
+          if [[ ! "$source_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::source_sha must be a full 40-character commit SHA."
+            exit 1
+          fi
+
+          git fetch --no-tags origin \
+            refs/heads/dev/modern-ui:refs/remotes/origin/dev/modern-ui
+          if ! git cat-file -e "${source_sha}^{commit}" 2>/dev/null; then
+            echo "::error::The requested commit is not available in the checked-out integration history."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$source_sha" refs/remotes/origin/dev/modern-ui; then
+            echo "::error::The requested commit is not an ancestor of dev/modern-ui."
+            exit 1
+          fi
+
+          deadline=$((SECONDS + 2400))
+          ci_run_id=""
+          while (( SECONDS < deadline )); do
+            run_json="$(gh api \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/fork-ci.yml/runs?head_sha=${source_sha}&event=push&per_page=100" \
+              --jq '.workflow_runs | map(select(.head_branch == "dev/modern-ui")) | sort_by(.run_number) | last // {}')"
+            ci_run_id="$(jq -r '.id // empty' <<< "$run_json")"
+            run_status="$(jq -r '.status // empty' <<< "$run_json")"
+            run_conclusion="$(jq -r '.conclusion // empty' <<< "$run_json")"
+
+            if [[ "$run_status" == "completed" ]]; then
+              if [[ "$run_conclusion" != "success" ]]; then
+                echo "::error::Fork CI run ${ci_run_id} for ${source_sha} concluded ${run_conclusion}."
+                exit 1
+              fi
+
+              jobs_json="$(gh api \
+                "repos/${GITHUB_REPOSITORY}/actions/runs/${ci_run_id}/jobs?per_page=100" \
+                --jq '[.jobs[] | {name, conclusion}]')"
+              for required_job in application docker workflow-validation; do
+                if ! jq -e --arg name "$required_job" \
+                  'any(.[]; .name == $name and .conclusion == "success")' \
+                  <<< "$jobs_json" >/dev/null; then
+                  echo "::error::Required CI job '$required_job' did not succeed for ${source_sha}."
+                  exit 1
+                fi
+              done
+
+              break
+            fi
+            sleep 15
+          done
+
+          if [[ -z "$ci_run_id" || "$run_status" != "completed" || "$run_conclusion" != "success" ]]; then
+            echo "::error::No successful Fork CI push run was found for ${source_sha} within 40 minutes."
+            exit 1
+          fi
+
+          {
+            echo "source_sha=$source_sha"
+            echo "ci_run_id=$ci_run_id"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Preview source validated"
+            echo "- Integration ref: \`refs/heads/dev/modern-ui\`"
+            echo "- Source commit: \`${source_sha}\`"
+            echo "- Fork CI run: [${ci_run_id}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${ci_run_id})"
+            echo "- Required jobs: \`application\`, \`docker\`, \`workflow-validation\` (all successful)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: publish-multi-arch-image
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      attestations: write
+      artifact-metadata: write
+      contents: read
+      id-token: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.validate.outputs.source_sha }}
+          persist-credentials: false
+
+      # Match the production Docker build: build the Vue assets, then use the
+      # repository's root Dockerfile for both supported production platforms.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: yarn
+          cache-dependency-path: vue3/yarn.lock
+
+      - name: Install frontend dependencies
+        working-directory: ./vue3
+        run: yarn install --frozen-lockfile
+
+      - name: Build frontend assets
+        working-directory: ./vue3
+        run: yarn build
+
+      - uses: docker/setup-qemu-action@v4
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Refuse to replace an existing commit tag
+        env:
+          IMAGE: ghcr.io/woobble/recipes
+          SOURCE_SHA: ${{ needs.validate.outputs.source_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if docker buildx imagetools inspect "${IMAGE}:sha-${SOURCE_SHA}" >/dev/null 2>&1; then
+            echo "::error::The immutable commit tag already exists; refusing to replace it. Use its recorded digest."
+            exit 1
+          fi
+
+      - name: Prepare OCI image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          context: git
+          images: ghcr.io/woobble/recipes
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=sha-${{ needs.validate.outputs.source_sha }}
+          labels: |
+            org.opencontainers.image.title=Tandoor Recipes Preview
+            org.opencontainers.image.description=Modern UI preview image for the woobble/recipes fork
+            org.opencontainers.image.source=https://github.com/woobble/recipes
+            org.opencontainers.image.revision=${{ needs.validate.outputs.source_sha }}
+            org.opencontainers.image.version=sha-${{ needs.validate.outputs.source_sha }}
+            org.opencontainers.image.ref.name=refs/heads/dev/modern-ui
+            org.opencontainers.image.licenses=NOASSERTION
+
+      - name: Build and publish preview image
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          pull: true
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            SOURCE_REPOSITORY=https://github.com/woobble/recipes
+            SOURCE_REVISION=${{ needs.validate.outputs.source_sha }}
+            SOURCE_REF=refs/heads/dev/modern-ui
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Attest the published image digest
+        uses: actions/attest@v4
+        with:
+          subject-name: ghcr.io/woobble/recipes
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: Move the preview tag only when this is still the integration head
+        id: preview-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/woobble/recipes
+          SOURCE_SHA: ${{ needs.validate.outputs.source_sha }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          current_tip="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/dev/modern-ui" --jq '.object.sha')"
+          if [[ "$current_tip" == "$SOURCE_SHA" ]]; then
+            docker buildx imagetools create \
+              --tag "${IMAGE}:preview" \
+              "${IMAGE}@${DIGEST}"
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            echo "The integration branch advanced during the build; the commit tag was published and the preview tag was left unchanged."
+          fi
+
+      - name: Record published digest
+        env:
+          IMAGE: ghcr.io/woobble/recipes
+          SOURCE_SHA: ${{ needs.validate.outputs.source_sha }}
+          CI_RUN_ID: ${{ needs.validate.outputs.ci_run_id }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          PREVIEW_UPDATED: ${{ steps.preview-tag.outputs.updated }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "### Preview image published"
+            echo "- Source: \`${SOURCE_SHA}\` from \`refs/heads/dev/modern-ui\`"
+            echo "- Commit tag: \`${IMAGE}:sha-${SOURCE_SHA}\`"
+            echo "- Immutable image reference: \`${IMAGE}@${DIGEST}\`"
+            echo "- Mutable \`preview\` tag updated: \`${PREVIEW_UPDATED}\`"
+            echo "- Validating CI run: [${CI_RUN_ID}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${CI_RUN_ID})"
+            echo "- Platforms: \`linux/amd64\`, \`linux/arm64\`"
+            echo "- BuildKit SBOM and provenance: enabled; signed GitHub provenance attestation: published"
+          } >> "$GITHUB_STEP_SUMMARY"

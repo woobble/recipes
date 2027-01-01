@@ -25,6 +25,7 @@ The local `upstream` push URL is disabled to prevent accidental writes to the of
 
 - `fork-upstream-sync.yml` checks the newest published stable upstream release daily and on manual dispatch. It validates a merge into `dev/modern-ui`, then opens a sync pull request only when the release is not already integrated.
 - `fork-ci.yml` checks the frontend, Django backend, Docker image build, and workflow/configuration files. It runs `vue-tsc` as an advisory diagnostic because the current upstream baseline has existing type errors. It does not publish images.
+- `preview-image.yml` publishes only validated `dev/modern-ui` commits to the fork's GHCR preview package. Deployment remains manual; see [preview deployment](preview-deployment.md) and the [Goal P01 report](goal-p01-report.md).
 - `upstream-develop-compatibility.yml` checks a temporary merge of upstream `develop` weekly. It never pushes or opens a pull request.
 - `fork-upstream-sync-selftest.yml` is a manual, isolated check of stable-release detection, merge conflicts, stale-base detection, authenticated proposal creation, candidate CI dispatch, idempotency, and cleanup. It only opens a temporary test PR against a `test/*` branch.
 
