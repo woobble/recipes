@@ -10,21 +10,26 @@ framework rewrite. The canonical spec is
 
 - Keep the audited route, component, parity, upstream and test inventories
   current against each exact upstream merge SHA.
-- Keep the product name and final logo artwork open. Use a neutral working
-  label in design artifacts and preserve user/space branding.
+- The name and final artwork were open at the Goal 01/02 baseline. Goal 03's
+  owner-approved [branding amendment](branding-amendment.md) now records
+  Tandoor / Tandoor Modern and the original mark without changing the v1.0
+  specification. Preserve user/space branding.
 - Preserve pre-existing `TANDOOR` and `TANDOOR_DARK` records. Upstream does
   not distinguish an explicit Light selection from its old default; do not
   silently migrate either. A genuinely unset value resolves to System.
 - Inter provenance and OFL 1.1 notices are recorded in
-  [design-system.md](design-system.md). The deployment-specific URL for a
-  running-instance corresponding-source link remains to be determined.
+  [design-system.md](design-system.md). Goal 03 embeds exact source and
+  license links when a build receives a verified full SHA. Local builds
+  explicitly report unverified provenance; any future distribution still
+  needs a no-charge corresponding-source path alongside that distribution.
 - Establish a disposable Pocket ID OIDC provider and plugin fixture for
   later authentication and extension-point regression work.
 
 ## Phase 1: shared theme, tokens and appearance
 
-**Goal 02 implementation:** completed on `feature/goal-02-design-system`,
-pending protected integration to `dev/modern-ui`. Vuetify remains the
+**Goal 02 implementation:** completed and integrated through protected PR #28
+into `dev/modern-ui`; later report and P01 integration changes are recorded
+in the Goal 02 and P01 reports. Vuetify remains the
 renderer; the approved semantic palette, Inter 4.1 WOFF2 assets and OFL 1.1
 notice, shared geometry/defaults and Light/Dark/System resolver are
 implemented. Existing Font Awesome/Vuetify icons and status/action aliases
@@ -119,9 +124,9 @@ pages.
 Group settings without losing user, space, device, recipe, search, shopping,
 meal, localization, API and export settings. Keep sign-in, signup, reset,
 provider callbacks, redirects, session semantics and Pocket ID OIDC behavior
-unchanged. Add a prominent accessible legal/about surface with exact
-applicable license information, unofficial-fork attribution, source revision
-and corresponding-source URL after the deployment URL is known.
+unchanged. Keep the Goal 03 About/legal surface and build provenance accurate
+as distribution details evolve. The dialog exposes a source link pinned to
+the verified build SHA; local builds identify unverified provenance.
 
 ## Phase 7: parity and release review
 
@@ -150,20 +155,23 @@ improvement without applicable measurements.
   secondary navigation.
 - The mobile agenda is conditional on preserving the complete calendar action
   set. Retain the current calendar until tests establish parity.
-- The spec asks for an original icon/wordmark but leaves final logo artwork
-  and product name unselected. Do not invent either.
-- The Inter files and OFL notice are recorded. The source URL for a running
-  deployment and trademark clearance remain. Legal questions need qualified
-  counsel; this is not a legal opinion.
+- The v1.0 file still says name and artwork were unselected because it is
+  preserved verbatim. Goal 03's separate amendment supplies the later
+  approved identity. Trademark clearance and upstream permission remain
+  unresolved; public distribution must retain unofficial-fork identification.
+- Inter files and the OFL notice are recorded. Verified builds expose the
+  exact source URL. Equivalent source access must still accompany any future
+  distribution channel. Legal questions need qualified counsel; this is not
+  a legal opinion.
 
-## Next recommended scope
+## Goal 03 result and next scope
 
-The design-system and appearance foundation in Phase 1 is complete once its
-protected PR and required CI finish. A later goal can implement the
-application shell/navigation from Phase 2, starting with upstream route and
-plugin parity checks. Keep Phase 3+ page redesign, branding and all other
-explicitly excluded Goal 02 work out of this phase. Do not begin it
-automatically.
+Goal 03 establishes the approved Tandoor/Tandoor Modern working identity,
+original assets, a modest shared shell foundation, legal/source information,
+and preview build provenance. It does not reorganize navigation. The next
+recommended scope is Goal 04's responsive navigation foundation, beginning
+with current upstream route/plugin parity and custom-space behavior. Do not
+start that goal automatically.
 
 ## Cross-phase acceptance gates
 

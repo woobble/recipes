@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 240" role="img" aria-labelledby="title">
+  <title id="title">tandoor</title>
+  <g transform="translate(0 0) scale(.43)">
+    <path fill="#A4CDA9" d="M214 34h94l58 58v91c0 38-31 69-69 69h-33c-19 0-37 7-51 20l-28 25c-12 11-31 2-31-14v-67c0-24 10-46 27-63l9-9V68c0-19 15-34 34-34Z"/>
+    <path fill="#2A3D2E" d="M309 40v51h51Z"/>
+    <rect x="207" y="94" width="111" height="16" rx="8" fill="#19291B"/><rect x="207" y="132" width="92" height="16" rx="8" fill="#19291B"/><rect x="207" y="170" width="73" height="16" rx="8" fill="#19291B"/>
+    <path fill="#A4CDA9" d="M112 270h288c13 0 24 11 24 24s-11 24-24 24h-8l-11 89c-5 41-40 72-81 72H212c-41 0-76-31-81-72l-11-89h-8c-13 0-24-11-24-24s11-24 24-24Z"/>
+    <path fill="#A4CDA9" d="M148 249c0-9 7-16 16-16h18v-10c0-20 16-36 36-36h76c20 0 36 16 36 36v10h18c9 0 16 7 16 16v9H148v-9Z"/>
+  </g>
+  <text x="240" y="174" fill="#F1F4F1" font-family="Inter, ui-sans-serif, sans-serif" font-size="148" font-weight="650" letter-spacing="-8">tandoor</text>
+</svg>

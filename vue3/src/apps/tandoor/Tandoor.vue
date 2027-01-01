@@ -1,18 +1,22 @@
 <template>
     <v-app>
-        <v-app-bar color="tandoor" flat density="comfortable" v-if="!useUserPreferenceStore().isAuthenticated && !useUserPreferenceStore().isPrintMode">
-            <a href="https://tandoor.dev">
-                <v-img src="../../assets/brand_logo.svg" width="140px" class="ms-2"></v-img>
+        <v-app-bar color="surface" class="modern-shell-app-bar" flat density="comfortable" v-if="!useUserPreferenceStore().isAuthenticated && !useUserPreferenceStore().isPrintMode">
+            <a href="https://tandoor.dev" class="ms-2" aria-label="Tandoor upstream project">
+                <tandoor-brand></tandoor-brand>
             </a>
+            <span class="modern-fork-label">{{ $t('UnofficialForkLabel') }}</span>
         </v-app-bar>
         <v-app-bar :color="useUserPreferenceStore().activeSpace.navBgColor ? useUserPreferenceStore().activeSpace.navBgColor : useUserPreferenceStore().userSettings.navBgColor"
+                   class="modern-shell-app-bar"
                    flat density="comfortable" v-if="useUserPreferenceStore().isAuthenticated && !useUserPreferenceStore().isPrintMode"
                    :absolute="!useUserPreferenceStore().userSettings.navSticky"
                    :scroll-behavior="useUserPreferenceStore().userSettings.navSticky ? 'elevate' : ''">
-            <router-link :to="{ name: 'StartPage', params: {} }">
-                <v-img src="../../assets/brand_logo.svg" width="140px" class="ms-2"
-                       v-if="useUserPreferenceStore().userSettings.navShowLogo && !useUserPreferenceStore().activeSpace.navLogo"></v-img>
+            <router-link :to="{ name: 'StartPage', params: {} }" aria-label="Tandoor home">
+                <tandoor-brand v-if="useUserPreferenceStore().userSettings.navShowLogo && !useUserPreferenceStore().activeSpace.navLogo"
+                               :background-color="useUserPreferenceStore().activeSpace.navBgColor || useUserPreferenceStore().userSettings.navBgColor"
+                               class="ms-2"></tandoor-brand>
                 <v-img :src="useUserPreferenceStore().activeSpace.navLogo.preview" width="140px" class="ms-2"
+                       alt="Custom space logo"
                        v-if="useUserPreferenceStore().userSettings.navShowLogo && useUserPreferenceStore().activeSpace.navLogo != undefined"></v-img>
             </router-link>
 
@@ -36,6 +40,7 @@
                         <v-divider></v-divider>
 
                         <component :is="item.component" :="item" :key="item.title" v-for="item in useNavigation().getUserNavigation()"></component>
+                        <v-list-item prepend-icon="fa-solid fa-circle-info" :title="$t('AboutAndLegal')" @click="aboutDialogOpen = true"></v-list-item>
                         <v-list-item prepend-icon="fa-solid fa-arrow-right-from-bracket" @click="logout()">{{ $t('Logout') }}</v-list-item>
                     </v-list>
                 </v-menu>
@@ -113,6 +118,8 @@
             </v-btn>
         </v-bottom-navigation>
 
+        <about-dialog v-model="aboutDialogOpen"></about-dialog>
+
         <v-snackbar-queued
             :vertical="true"
             location="top center"
@@ -139,12 +146,16 @@ import {useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
 import MenuUserInfo from "@/components/display/MenuUserInfo.vue";
 import {AuthenticationCurrentSessionApi} from "@/authapi";
+import TandoorBrand from "@/modern-ui/components/branding/BrandLockup.vue";
+import AboutDialog from "@/modern-ui/components/branding/AboutDialog.vue";
+import {applicationIdentity} from "@/modern-ui/branding/identity";
 
 const {lgAndUp} = useDisplay()
 const {t} = useI18n()
 
 const title = useTitle()
 const router = useRouter()
+const aboutDialogOpen = ref(false)
 
 onMounted(() => {
     init()
@@ -191,9 +202,9 @@ router.afterEach((to, from) => {
 
     nextTick(() => {
         if (to.meta.title) {
-            title.value = t(to.meta.title)
+            title.value = `${t(to.meta.title)} | ${applicationIdentity.displayName}`
         } else {
-            title.value = 'Tandoor'
+            title.value = applicationIdentity.displayName
         }
     })
 })
@@ -213,6 +224,23 @@ function logout() {
 </script>
 
 <style>
+
+.modern-shell-app-bar {
+    border-bottom: 1px solid var(--modern-border-subtle);
+}
+
+.modern-shell-app-bar > a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.modern-fork-label {
+    max-width: 150px;
+    margin-inline-start: 8px;
+    color: var(--modern-text-secondary);
+    font-size: 11px;
+    line-height: 1.2;
+}
 
 .v-theme--dark {
 

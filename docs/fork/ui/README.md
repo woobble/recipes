@@ -46,12 +46,18 @@ remain intentionally unselected.
   notices and integration points.
 - [Implementation roadmap](implementation-roadmap.md) translates the
   approved specification into staged implementation and parity gates.
+- [Branding amendment](branding-amendment.md) records the later owner-approved
+  working identity without editing the original specification.
+- [Branding implementation](branding.md) records the original assets,
+  customization precedence, PWA behavior and legal limitations.
+- [Application shell foundation](application-shell.md) records the shared
+  brand integration points and retained shell behavior.
 
 Goal 01 was an architecture audit and did not change product UI or business
-logic. Goal 02 changes only shared visual foundations and appearance control;
-it does not redesign pages, navigation or business logic. It does not
-promote this branch to `main` or publish an image.
+logic. Goal 02 established shared visual foundations. Goal 03 adds branding,
+About/source information and limited shell styling while retaining the
+existing route and navigation structure. The exact Goal 03 integration and
+validation record is in [goal-03-report.md](../goal-03-report.md).
 
 See the [Goal 01 report](../goal-01-report.md) for the architecture baseline
-and the [Goal 02 report](../goal-02-report.md) for implementation validation,
-integration status and remaining limits.
+and the [Goal 02 report](../goal-02-report.md) for design-system validation.

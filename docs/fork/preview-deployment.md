@@ -45,6 +45,14 @@ existing root `Dockerfile`. Buildx publishes `linux/amd64` and `linux/arm64`
 and generates BuildKit SBOM and provenance attestations. A signed GitHub
 provenance attestation is also attached to the image digest.
 
+For the SPA About/legal surface, the workflow embeds the checked full source
+SHA, its normalized UTC committer timestamp, and the nearest reachable
+numeric stable upstream release tag. The upstream release value comes from
+Git ancestry via `git describe --tags --abbrev=0`; it is not guessed from a
+fork commit hash. Builds without a verified source SHA or reachable stable
+tag identify the corresponding value as unavailable. No runtime registry or
+GitHub lookup is needed to render this information.
+
 Each commit tag is `sha-<40-character-commit-sha>`. The workflow refuses to
 replace a commit tag that already exists. The moving `preview` tag is updated
 only when the source SHA is still the current `dev/modern-ui` head after the

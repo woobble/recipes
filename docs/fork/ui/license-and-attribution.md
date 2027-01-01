@@ -13,12 +13,11 @@ packages.
 
 The approved v1.0 specification requires accessible legal information in the
 running application: copyright, disclaimer, applicable license, fork status,
-source revision/link and upstream attribution. The audited Vue shell and
-server templates did not show an obvious dedicated legal/about entry. Add a
-prominent item through the existing user/help or secondary navigation and a
-reachable page/dialog; retain all applicable Django-owned legal surfaces.
-Have qualified counsel review the final notice text and applicable license
-interpretation.
+source revision/link and upstream attribution. The baseline audit did not
+find a dedicated entry. Goal 03 adds an About/legal dialog in the existing
+authenticated user menu and preserves the Django-owned legal surfaces. The
+dialog is an engineering implementation, not a completed legal review; have
+qualified counsel review the notice text and license interpretation.
 
 ## Independent distribution and corresponding source
 
@@ -28,13 +27,13 @@ expose the exact source revision of the running deployment. Current Git
 history and immutable upstream release tags support revision traceability.
 Each distributed build must provide the complete corresponding source,
 including build scripts and the source needed to generate/install/run covered
-software as required by the license. The audited runtime template does not
-currently expose the fork revision or corresponding-source link. Add a
-prominent, no-charge link in the running UI for the exact revision, not the
-moving default branch. For Docker/OCI distribution, provide equivalent
-no-charge source access from the distribution location and record the exact
-tag/commit per image. No production image is being distributed or published
-as part of Goal 01.
+software as required by the license. The Goal 03 dialog exposes the full
+revision and source/license links only when the build receives a verified
+40-character source SHA. The P01 preview workflow derives the upstream
+release from the nearest reachable stable Git tag and passes it into the
+same build. For Docker/OCI distribution, provide equivalent no-charge source
+access from the distribution location and record the exact tag/commit per
+image. This goal does not publish a production image.
 
 The fork's Goal 00 foundation documentation records that no commercial
 distribution or paid hosting is introduced. This UI baseline does not change
@@ -55,26 +54,21 @@ information. No consolidated third-party notice document was found in the
 tracked root.
 
 The approved specification selects Inter, locally bundled with applicable
-license notices and a system sans-serif fallback. Before bundling, verify the
-exact font files, provenance, redistribution terms and required notices. The
-specification also requires original minimalist icon/wordmark artwork,
-distinct from Tandoor's logo, but leaves final artwork and product name
-unselected. Do not invent them. Check the final name/icon for trademark
-conflicts before public branding; no explicit usage policy or permission was
-established in the earlier review. Use the existing Font Awesome/Vuetify icon
-system initially, without adding a competing icon framework. Recipe photos
-must come from authorized recipe data; use an original neutral placeholder
-when a recipe has no image. Do not distribute mockup photography or external
-imagery without verified rights.
+license notices and a system sans-serif fallback. Goal 02 recorded the exact
+font provenance and notice. Goal 03 adds original minimalist icon and
+wordmark artwork documented in [branding.md](branding.md). The owner-approved
+working name does not establish trademark clearance or permission; confirm
+those questions before treating it as a cleared public brand. The existing
+Font Awesome/Vuetify icon system remains. Recipe photos continue to come from
+authorized recipe data; no mockup photography was introduced.
 
 ## Integration checklist for later UI work
 
 - Preserve the complete `LICENSE.md`, Commons Clause, copyright, warranty,
   attribution and existing third-party notices in source/distribution
   packages; prominently mark modified versions and relevant dates.
-- Add accessible legal/about information in the app, with applicable license,
-  disclaimers, unofficial status, upstream attribution and exact source
-  revision/link.
+- Keep the Goal 03 accessible About/legal information accurate as notice and
+  source-build behavior evolves; review it with qualified counsel.
 - Provide corresponding source with the covered build and no-charge access
   from the distribution location for any image; verify it resolves to the
   exact revision.
@@ -101,8 +95,11 @@ fallbacks for scripts outside the bundled font's coverage.
 
 This font addition does not change the root AGPLv3/Commons Clause conditions,
 the existing third-party notices, or the requirement to provide corresponding
-source for a distributed build. The running application still lacks the
-Goal 01 requested exact-source/legal information surface. Goal 02 did not add
-a product name, logo, license text, revision link or corresponding-source
-screen; this remains a later product/legal integration item. Preserve the
-Inter notice whenever these static assets are packaged.
+source for a distributed build. Goal 03 adds an About/legal dialog with
+upstream and fork repository links, unofficial-fork status, the build's
+reachable upstream release when verified, license notice, and full source and license links
+pinned to an embedded full source SHA when available. A local build without
+verified metadata says that its revision is unverified. The dialog does not
+reproduce or replace the full LICENSE.md; the complete root license and all
+third-party notices remain in the source distribution. Preserve the Inter
+notice whenever these static assets are packaged.
