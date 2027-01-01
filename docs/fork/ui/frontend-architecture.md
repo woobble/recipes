@@ -201,7 +201,20 @@ Yarn, Vue/Vuetify runtime and generated API-client build paths are unchanged.
 
 No new frontend runtime dependency or manifest/lockfile change was made.
 Existing Font Awesome/Vuetify icons, routes, Pinia stores, plugins, generated
-clients, page sources and layouts remain in place. The approved product name
-and logo remain unresolved and no logo asset was added. See
+clients, page sources and layouts remain in place. At the end of Goal 02 the
+approved name and logo art remained open; the owner-approved Goal 03 amendment
+and original artwork are recorded separately. See
 [design-system.md](design-system.md) and
 [appearance-implementation.md](appearance-implementation.md).
+
+## Goal 03 branding and shell update
+
+The Goal 03 branding amendment now sets the display name to Tandoor and
+records Tandoor Modern as the working fork designation. The original design
+specification remains unchanged. The shared app bar consumes
+`modern-ui/components/branding/BrandLockup.vue`; About/source information is
+provided by `modern-ui/components/branding/AboutDialog.vue`. Canonical artwork
+is stored under `cookbook/static/assets/modern-ui/` and imported by Vite from
+that same source. The root app, stores, route arrays, plugin interfaces and
+API clients are not duplicated. See [branding.md](branding.md) and
+[application-shell.md](application-shell.md).

@@ -138,3 +138,13 @@ infer access rights from navigation visibility.
   a visual-only authorization rule or remove API enforcement.
 - Search and create are global actions, but recipe import, settings, admin,
   invite and setup links cross Vue and Django routes.
+
+## Goal 03 shell update
+
+Goal 03 keeps `Tandoor.vue`, `useNavigation.ts`, plugin route registration,
+dynamic navigation component rendering, menu callbacks, global search, space
+switching, existing mobile tabs and print suppression in place. The About and
+legal dialog is a small additional item in the existing authenticated user
+menu. It does not replace or filter plugin entries. The public SPA app bar
+shows the unofficial-fork label. Expanded sidebar and mobile-navigation
+reorganization remain Goal 04 work.

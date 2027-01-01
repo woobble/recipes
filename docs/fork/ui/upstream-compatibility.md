@@ -135,9 +135,11 @@ reachable.
 
 ## Remaining limits
 
-The v1.0 specification is imported and its structural/token requirements are
-mapped in the architecture, appearance, navigation, parity and roadmap
-documents. Final product name and logo art intentionally remain unresolved.
+The v1.0 specification is imported unchanged and its structural/token
+requirements are mapped in the architecture, appearance, navigation, parity
+and roadmap documents. At the Goal 01/02 baseline the name and logo were
+unresolved; the later owner-approved Goal 03 amendment records the working
+identity and original assets separately.
 The audit and fixture do not include a deployment's ignored plugin modules or
 a dedicated Pocket ID/OIDC provider. The interaction between an existing
 server Light/Dark choice and the new System default also needs an explicit
@@ -183,3 +185,21 @@ snackbars. Its selectors should be rechecked whenever upstream theme CSS or
 Vuetify classes change. Calendar vendor selectors are scoped through the
 existing `MealPlanView` component so theme updates do not alter its events,
 slots or drag/drop behavior.
+
+## Goal 03 branding and shell overlap
+
+The new fork-owned layer is limited to `vue3/src/modern-ui/branding/**` and
+`vue3/src/modern-ui/components/branding/**`. Higher-risk integration points
+are `Tandoor.vue`, `cookbook/templatetags/theming_tags.py`, the Django SPA and
+base templates, `cookbook/views/views.py` for the served manifest, and the
+preview-image workflow. Upstream changes to those files must be reviewed
+against current logo fallbacks, custom-space precedence, exact build metadata,
+manifest and service-worker behavior, and the About dialog. The upstream
+generated API and PWA contracts are unchanged. Existing custom logos, names,
+colors and custom CSS remain higher priority than fork defaults.
+
+No new route was added and no automatic route inventory generator was
+introduced. The existing inventory and dynamic plugin route checks remain the
+appropriate route-change comparison. Conflict-free Git merges do not prove
+that custom branding or attribution still renders correctly; browser tests
+remain required.

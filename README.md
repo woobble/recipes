@@ -1,8 +1,10 @@
+> **Unofficial fork:** This is the independent **Tandoor Modern** distribution of the upstream [Tandoor Recipes](https://github.com/TandoorRecipes/recipes) project. It is modified and is not maintained or endorsed by the upstream project. The inherited README text, badges, and service links below describe upstream Tandoor; they do not announce services or support offered by this fork. See the [fork documentation](docs/fork/README.md) for this distribution's status and controls.
+
 <h1 align="center">
   <br>
-  <a href="https://tandoor.dev"><img src="https://github.com/vabene1111/recipes/raw/develop/docs/logo_color.svg" height="256px" width="256px"></a>
+  <a href="https://github.com/woobble/recipes"><img src="cookbook/static/assets/modern-ui/tandoor-mark-light.svg" height="128px" width="128px" alt=""></a>
   <br>
-  Tandoor Recipes
+  Tandoor
   <br>
 </h1>
 

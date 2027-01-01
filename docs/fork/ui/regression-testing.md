@@ -178,3 +178,25 @@ files. Diagnostic counts by source file and TypeScript error code matched;
 the apparent changed line locations in the modified app entry and preference
 store moved with inserted code. No new diagnostic signature was introduced.
 ```
+
+## Goal 03 branding coverage
+
+`tests/browser/specs/branding-shell.spec.ts` extends the existing isolated
+fixture with default public branding in light/dark System mode, existing
+explicit appearance behavior, custom space logo passthrough, About/source
+details, search, two-space switching, current mobile navigation availability,
+and print suppression. It does not claim production plugin or OIDC coverage.
+The accessibility scan also includes the About dialog. The canonical logo
+source and deterministic PNG/preview renderer are in the repository; generated
+brand and UI screenshots remain artifacts unless explicitly retained as the
+small review sheet at `assets/goal-03-branding/branding-overview.png`.
+
+Use the shared browser-library path recorded above to execute the browser
+tests in this local container. To test verified provenance, build the frontend
+with `VITE_FORK_SOURCE_REVISION` set to the exact committed full SHA,
+`VITE_FORK_SOURCE_DATE` set to that commit's UTC committer timestamp, and
+`VITE_FORK_UPSTREAM_VERSION` set from a reachable stable release tag. The
+About test checks the immutable source link, rendered timestamp and release
+label. Without a verified full SHA the UI must state that a local revision is
+unverified; without a valid reachable upstream tag, it must not claim an
+integrated release.
