@@ -8,13 +8,16 @@
         <v-label>{{$t('Nav_Color')}}</v-label>
         <v-color-picker v-model="useUserPreferenceStore().userSettings.navBgColor" mode="hex" :modes="['hex']" show-swatches :swatches="[['#ddbf86'],['#b98766'],['#b55e4f'],['#82aa8b'],['#385f84']]"></v-color-picker>
 
-        <v-select :label="$t('Theme')" class="mt-4" v-model="useUserPreferenceStore().userSettings.theme" :items="[{title: 'Tandoor', value: 'TANDOOR'}, {title: 'Tandoor Dark', value: 'TANDOOR_DARK'}, ]">
-        </v-select>
+        <v-radio-group v-model="appearanceSelection" :label="translatedLabel('Theme')" class="mt-4" name="appearance-mode" inline>
+            <v-radio :label="translatedLabel('Light')" value="light"></v-radio>
+            <v-radio :label="translatedLabel('Dark')" value="dark"></v-radio>
+            <v-radio :label="translatedLabel('System')" value="system"></v-radio>
+        </v-radio-group>
 
         <v-checkbox :label="$t('Show_Logo')" :hint="$t('Show_Logo_Help')" persistent-hint v-model="useUserPreferenceStore().userSettings.navShowLogo"></v-checkbox>
         <v-checkbox :label="$t('Sticky_Nav')" :hint="$t('Sticky_Nav_Help')" persistent-hint v-model="useUserPreferenceStore().userSettings.navSticky"></v-checkbox>
 
-        <v-btn class="mt-3" color="success" @click="useUserPreferenceStore().updateUserSettings()" prepend-icon="$save">{{$t('Save')}}</v-btn>
+        <v-btn class="mt-3" color="success" @click="saveCosmeticSettings" prepend-icon="$save">{{$t('Save')}}</v-btn>
 
         <p class="text-h6 mt-3">{{ $t('Preferences') }}</p>
         <v-divider class="mb-3"></v-divider>
@@ -42,14 +45,18 @@
 <script setup lang="ts">
 
 
-import {onMounted, ref} from "vue";
-import {ApiApi, Localization} from "@/openapi";
-import {ErrorMessageType, useMessageStore} from "@/stores/MessageStore";
+import {ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useUserPreferenceStore} from "@/stores/UserPreferenceStore";
 import LanguageSelect from "@/components/inputs/LanguageSelect.vue";
+import type {AppearanceMode} from "@/modern-ui/theme/tokens";
 
 const {t} = useI18n()
+const preferenceStore = useUserPreferenceStore()
+const appearanceSelection = ref<AppearanceMode>(preferenceStore.appearanceMode)
+watch(() => preferenceStore.appearanceMode, mode => {
+    appearanceSelection.value = mode
+})
 
 const availableDefaultPages = ref([
     {page: 'SEARCH', label: t('Search')},
@@ -58,9 +65,18 @@ const availableDefaultPages = ref([
     {page: 'BOOKS', label: t('Books')},
 ])
 
-onMounted(() => {
+/** Use the upstream translation where present and keep labels available when a locale is still blank. */
+const translatedLabel = (key: string) => t(key) || key
 
-})
+async function saveCosmeticSettings() {
+    const selected = appearanceSelection.value
+    const saved = await preferenceStore.saveAppearance(selected)
+    if (!saved) {
+        appearanceSelection.value = preferenceStore.appearanceMode
+        return
+    }
+    if (selected === 'system') await preferenceStore.updateUserSettings()
+}
 
 </script>
 

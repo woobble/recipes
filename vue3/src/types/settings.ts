@@ -1,6 +1,9 @@
 import {ShoppingList, Supermarket} from "@/openapi";
 
 export type DeviceSettings = {
+    /** Device-local System override. Explicit Light/Dark remain server-backed. */
+    appearance?: 'system'
+
     shopping_show_checked_entries: boolean
     shopping_show_delayed_entries: boolean
     shopping_show_selected_supermarket_only: boolean

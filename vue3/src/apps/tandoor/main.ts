@@ -1,6 +1,7 @@
 import {createApp} from "vue";
 import {createRouter, createWebHistory} from 'vue-router'
 import {createPinia} from 'pinia'
+import '@/modern-ui/styles/foundation.css'
 // @ts-ignore
 import App from './Tandoor.vue'
 

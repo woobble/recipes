@@ -1,9 +1,12 @@
-# Frontend modernization baseline
+# Frontend modernization architecture and validation
 
 This directory records the existing Tandoor frontend, its routes and shared
-components, and the regression evidence used before any visual work. The
-baseline is `dev/modern-ui` at `035dee3c3812b64392b699f3eaf0b3c486259e64`,
-based on upstream release `2.7.12` (`53a109d37087ebc96d10cb2dbcb05b62b338cd30`).
+components, and the regression evidence collected before Goal 02. The
+architecture baseline was `dev/modern-ui` at
+`035dee3c3812b64392b699f3eaf0b3c486259e64`, based on upstream release
+`2.7.12` (`53a109d37087ebc96d10cb2dbcb05b62b338cd30`). Goal 02 applies the
+shared design system without changing page layouts, navigation or business
+logic.
 
 The approved source `Tandoor-UI-Design-Specification-v1.0.md` is preserved
 verbatim in [design-specification.md](design-specification.md). Its SHA-256 is
@@ -25,6 +28,10 @@ remain intentionally unselected.
   the eventual redesign must preserve.
 - [Appearance architecture](appearance-architecture.md) maps the approved
   semantic tokens and Light/Dark/System behavior to current theme settings.
+- [Design system](design-system.md) records the Goal 02 tokens, Vuetify
+  defaults, Inter provenance and shared styling implementation.
+- [Appearance implementation](appearance-implementation.md) records
+  preference precedence, save behavior, theme bootstrap and limitations.
 - [Navigation architecture](navigation-architecture.md) records the current
   shell and plugin extension points.
 - [Upstream compatibility](upstream-compatibility.md) identifies likely
@@ -40,8 +47,11 @@ remain intentionally unselected.
 - [Implementation roadmap](implementation-roadmap.md) translates the
   approved specification into staged implementation and parity gates.
 
-The audit does not change application UI or business logic. It does not
+Goal 01 was an architecture audit and did not change product UI or business
+logic. Goal 02 changes only shared visual foundations and appearance control;
+it does not redesign pages, navigation or business logic. It does not
 promote this branch to `main` or publish an image.
 
-See the [Goal 01 report](../goal-01-report.md) for validation results,
+See the [Goal 01 report](../goal-01-report.md) for the architecture baseline
+and the [Goal 02 report](../goal-02-report.md) for implementation validation,
 integration status and remaining limits.
