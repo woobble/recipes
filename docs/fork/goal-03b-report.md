@@ -105,11 +105,12 @@ UI_ARTIFACT_DIR=/tmp/recipes-goal03b-browser-final2 \
 npm --prefix tests/browser test
 ```
 
-The local candidate Docker build was tagged `tandoor-goal03b-candidate:local`
-and was not published. Its build used the working-tree assets. The base
-revision emitted by `version.py` was the starting SHA because the correction
-had not yet been committed at image-build time. This local build is not a
-preview or release artifact.
+The local candidate Docker image tagged `tandoor-goal03b-candidate:local` was
+rebuilt from commit `00e6dc8a2759e8697780f5192ac99ce9abb02b72`. `version.py`
+emitted that full source revision, and a container inspection verified all
+14 corrected source, SVG and PNG assets were packaged. The local image was
+not pushed and is not a preview or release artifact; no preview image digest
+exists for this local-only build.
 
 ## Provenance and legal notes
 
