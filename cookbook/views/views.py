@@ -365,16 +365,26 @@ def web_manifest(request):
 
     icons = [{
         "src": theme_values['logo_color_svg'],
-        "sizes": "any"
+        "sizes": "any",
+        "purpose": "any",
     }, {
         "src": theme_values['logo_color_144'],
         "type": "image/png",
-        "sizes": "144x144"
+        "sizes": "144x144",
+        "purpose": "any",
     }, {
         "src": theme_values['logo_color_512'],
         "type": "image/png",
-        "sizes": "512x512"
+        "sizes": "512x512",
+        "purpose": "any",
     }]
+    if theme_values.get('logo_maskable_512'):
+        icons.append({
+            "src": theme_values['logo_maskable_512'],
+            "type": "image/png",
+            "sizes": "512x512",
+            "purpose": "maskable",
+        })
 
     manifest_info = {
         "name":
@@ -388,7 +398,7 @@ def web_manifest(request):
         "start_url":
             "./",
         "background_color":
-            theme_values['nav_bg_color'],
+            theme_values.get('pwa_background_color', theme_values['nav_bg_color']),
         "display":
             "standalone",
         "scope":

@@ -8,7 +8,7 @@
 <html data-server-theme="{% if request.user.is_authenticated %}{% if request.user.userpreference.theme == 'TANDOOR_DARK' %}dark{% elif request.user.userpreference.theme %}light{% else %}system{% endif %}{% else %}system{% endif %}">
 <head>
     <title>{% block title %}
-    {% endblock %}</title>
+    {% endblock %}{% if theme_values.app_name %} | {{ theme_values.app_name }}{% endif %}</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
     <meta name="robots" content="noindex,nofollow"/>
@@ -58,9 +58,16 @@
 
     {% if not request.user.userpreference.left_handed %}
         {% if not request.user.is_authenticated or request.user.userpreference.nav_show_logo %}
-            <a class="navbar-brand p-0 me-2 justify-content-center" href="{% url 'index' %}"
+            <a class="navbar-brand p-0 me-2 justify-content-center modern-brand-link" href="{% url 'index' %}"
                aria-label="Tandoor">
-                <img class="brand-icon" src="{{ theme_values.nav_logo }}" alt="Logo">
+                {% if theme_values.nav_logo_is_custom %}
+                    <img class="brand-icon" src="{{ theme_values.nav_logo }}" alt="">
+                {% else %}
+                    <img class="brand-icon modern-brand-icon-light" src="{{ theme_values.nav_logo_light }}" alt="">
+                    <img class="brand-icon modern-brand-icon-dark" src="{{ theme_values.nav_logo_dark }}" alt="">
+                    <span class="modern-brand-wordmark" aria-hidden="true">tandoor</span>
+                {% endif %}
+                <span class="modern-fork-label">Tandoor Modern · unofficial fork</span>
             </a>
         {% endif %}
     {% endif %}

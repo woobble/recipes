@@ -151,6 +151,58 @@ body.modern-ui-legacy {
     line-height: 1.5;
 }
 
+.modern-ui-legacy .modern-brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: currentColor;
+    text-decoration: none;
+}
+
+.modern-ui-legacy .modern-brand-link .brand-icon {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.modern-ui-legacy .modern-brand-icon-dark {
+    display: none;
+}
+
+.modern-ui-legacy .navbar-dark .modern-brand-icon-light {
+    display: none;
+}
+
+.modern-ui-legacy .navbar-dark .modern-brand-icon-dark {
+    display: block;
+}
+
+.modern-ui-legacy .modern-brand-wordmark {
+    color: currentColor;
+    font-family: var(--modern-font-family);
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+}
+
+.modern-ui-legacy .modern-fork-label {
+    margin-inline-start: 4px;
+    color: currentColor;
+    font-family: var(--modern-font-family);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: normal;
+}
+
+@media (max-width: 520px) {
+    .modern-ui-legacy .modern-fork-label {
+        max-width: 90px;
+        font-size: 10px;
+    }
+}
+
 .modern-ui-legacy :is(h1, h2, h3, h4, h5, h6) {
     color: var(--modern-text-primary);
     font-family: var(--modern-font-family);
