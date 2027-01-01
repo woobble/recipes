@@ -152,12 +152,41 @@ with the local SSH signing configuration.
 | Branding and shell browser tests | `150bbc1b4d5f794874ecd465b6e83ce697d7380f` |
 | Goal 03 branding documentation | `f3e6beb7b42725239c785dcfd1d549ca6dff47d8` |
 | Shared card-subtitle contrast fix | `c06732ee19c04221ac19169dbe508237a23b8992` |
+| Goal 03 report and pre-merge validation baseline | `af184fa084c8aa29eff02291453e1bc0c6a64640` |
 
-The exact final documentation commit, PR/check run IDs, protected merge SHA,
-post-merge development head, and any preview image digest are recorded in the
-protected integration closeout below after GitHub has validated and merged
-the current PR head. No successful check from an older head will be used as
-a substitute.
+## Protected integration record
+
+PR [#33](https://github.com/woobble/recipes/pull/33) targeted
+`dev/modern-ui` from `feature/goal-03-branding-shell`. It was ready for
+review and merged only after the three strict required checks succeeded on
+its exact head `af184fa084c8aa29eff02291453e1bc0c6a64640`. The push-triggered
+Fork CI run [53205221839](https://github.com/woobble/recipes/actions/runs/53205221839)
+and PR-triggered run
+[53205250216](https://github.com/woobble/recipes/actions/runs/53205250216)
+both passed `application`, `docker` and `workflow-validation`. The protected
+merge commit is `1cfbca8aec3f4ecb475ff6e129712d4698fa0d78`.
+
+Post-merge Fork CI run
+[53205664469](https://github.com/woobble/recipes/actions/runs/53205664469)
+passed all three required jobs on that merge commit; the separate legacy
+Docker notification workflow was skipped by its existing conditions. The
+feature branch tip was confirmed to be an ancestor of the protected
+development branch and the local and remote temporary branch names were
+deleted. At the Goal 03 implementation merge, `dev/modern-ui` was
+`1cfbca8aec3f4ecb475ff6e129712d4698fa0d78`; `main` remained
+`c67abc92375e462d31b901f45df1be21604897cb`.
+
+The existing non-production Preview Image workflow was triggered by the
+development push as expected. Run
+[53205664521](https://github.com/woobble/recipes/actions/runs/53205664521)
+validated and published the multi-architecture preview image for the merge
+commit. Its immutable reference is
+`ghcr.io/woobble/recipes@sha256:8afb98f20d9b5e8914039a2c60dd565c928f92632077371c427efb3df4dd8ef6`;
+the commit tag is
+`ghcr.io/woobble/recipes:sha-1cfbca8aec3f4ecb475ff6e129712d4698fa0d78`, and
+the workflow updated the `preview` tag. The preview host was not deployed or
+updated, and no production image was published. No result from an older
+commit was used for required checks.
 
 ## Recommended Goal 04 scope
 
