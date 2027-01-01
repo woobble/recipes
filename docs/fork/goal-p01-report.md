@@ -124,13 +124,13 @@ content; access to any copied content still requires explicit owner approval.
 
 ## Remaining work
 
-1. Capture the required checks for the report-only PR update before review.
-2. Review the latest `dev/modern-ui` commit history before submitting and
-   again before integration; resolve only P01-scope conflicts.
-3. After protected integration, capture the successful image digest and
+1. Keep PR #27 open for owner review. Before integration, fetch the latest
+   `dev/modern-ui`, review any intervening changes, update only within P01's
+   scope if needed, and keep integration behind the protected PR checks.
+2. After protected integration, capture the successful image digest and
    inspect SBOM/provenance metadata. Do not publish from the feature branch.
-4. Obtain owner confirmation of host name and server configuration before
+3. Obtain owner confirmation of host name and server configuration before
    installing Compose or Caddy. Do not change production authentication.
-5. Complete synthetic app, theme, image, OIDC, logout, space membership, and
+4. Complete synthetic app, theme, image, OIDC, logout, space membership, and
    permission validation on the isolated preview before considering any
    real-data snapshot. Real-data copy requires separate explicit approval.
