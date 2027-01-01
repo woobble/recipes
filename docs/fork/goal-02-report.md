@@ -143,6 +143,19 @@ in [post-merge run 53178319253](https://github.com/woobble/recipes/actions/runs/
 No production image was published. Local and GitHub Docker checks were
 non-publishing.
 
+The report-only [PR #30](https://github.com/woobble/recipes/pull/30) is based
+on the subsequently protected development head `f1decce537dc73e9cc0a72736ae03c6c11f0c387`.
+Its first PR check run, `53179496801`, stalled for about 13 minutes in the
+runner's backend system-package installation step. That run was cancelled
+because the step stopped making progress; it did not report a code failure.
+GitHub rejected rerunning that cancelled attempt, so the supported
+`workflow_dispatch` trigger was run once against the identical report head
+`dec023a33c37d77e95aed0128b36f76dc0cf6f17`. Run
+[53181286040](https://github.com/woobble/recipes/actions/runs/53181286040)
+passed `application`, `docker` and `workflow-validation`. This verifies the
+report tree but does not replace PR checks: PR #30 remains gated by its
+configured required checks on the final report head.
+
 At the protected integration point `dev/modern-ui` was
 `0411ff27047cef61ba4a80da7474c28f86fe2ac1`; `main` remained
 `c67abc92375e462d31b901f45df1be21604897cb`. A separate signed documentation
