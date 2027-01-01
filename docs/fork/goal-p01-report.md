@@ -2,10 +2,17 @@
 
 ## Status
 
-P01's repository-side preview workflow, deployment templates, scripts, and
-documentation are prepared on `feature/preview-deployment`. The changes are
-intended for a protected pull request into `dev/modern-ui`. `main` and the
-Goal 02 working directory were not modified.
+P01's repository-side workflow, deployment templates, scripts, and
+documentation are merged into `dev/modern-ui`. PR [#27](https://github.com/woobble/recipes/pull/27)
+added the pipeline and isolation templates; PR [#29](https://github.com/woobble/recipes/pull/29)
+fixed metadata generation for the SHA-pinned detached checkout. The published
+preview image was built from integration commit
+`f1decce537dc73e9cc0a72736ae03c6c11f0c387`.
+
+Goal 02's PR #28 was merged between those P01 PRs. Its UI and design-system
+changes were reviewed before the P01 fix was synced; the follow-up PR diff
+contained only `.github/workflows/preview-image.yml`. `main` remains unchanged
+at `c67abc92375e462d31b901f45df1be21604897cb`.
 
 The deployment host was not inspected because the owner selected templates
 only and no host access. `vps01` and `recipes-dev.fstbrg.de` remain proposed
@@ -13,11 +20,15 @@ values. No server, Caddy configuration, Pocket ID client, production database,
 production volume, or production authentication setting was changed. No
 production data was copied.
 
-No image has been published yet. The workflow is intentionally gated on a
-successful `Fork CI` run for a commit already integrated in
-`dev/modern-ui`; it cannot publish this feature branch. After the protected PR
-is merged, the integration push should validate and publish the image. Record
-the exact source SHA and immutable registry digest from that run here.
+The first successful preview image was published from the validated
+integration commit listed below. Runtime deployment is still pending the
+owner's host and hostname confirmation. No application was started on a
+server, and no production data was copied.
+
+The push trigger is active on `dev/modern-ui`. Manual dispatch is configured
+in the workflow but is not available in GitHub's Actions UI while the workflow
+file is absent from default branch `main`; see the workflow dispatch note
+below. No `workflow_run` trigger is used.
 
 ## Infrastructure audit
 
@@ -40,11 +51,13 @@ the exact source SHA and immutable registry digest from that run here.
 
 ## Changes
 
-- Added `.github/workflows/preview-image.yml` for manual and integration-push
-  publishing to GHCR. It gates on the exact successful `Fork CI` run and all
-  three required jobs; accepts only the integration branch; builds the
-  production Dockerfile for AMD64 and ARM64; publishes `sha-<full-sha>`; and
-  updates `preview` only when that SHA is still the integration head.
+- Added `.github/workflows/preview-image.yml` for integration-push publishing
+  to GHCR and configured `workflow_dispatch`. It gates on the exact successful
+  `Fork CI` run and all three required jobs; accepts only the integration
+  branch; builds the production Dockerfile for AMD64 and ARM64; publishes
+  `sha-<full-sha>`; and updates `preview` only when that SHA is still the
+  integration head. Manual dispatch remains unavailable until an entry point
+  is added to `main` through a separate protected change.
 - Enabled actionlint and YAML validation of the new workflow and Compose
   template in the existing fork CI validation job. This is the only shared CI
   configuration change.
@@ -58,9 +71,10 @@ the exact source SHA and immutable registry digest from that run here.
 
 ## Workflow guarantees
 
-- Only a push to `dev/modern-ui` or a manual dispatch from that branch is
-  accepted. A manual source SHA must be a full commit ancestor of the current
-  integration branch.
+- The active trigger is a push to `dev/modern-ui`. A manual dispatch, once
+  exposed from the default branch, accepts only the integration ref; a
+  requested source SHA must be a full commit ancestor of the current branch.
+  No `workflow_run` trigger is configured.
 - Publishing waits for a completed successful `Fork CI` push run at that
   exact SHA and checks successful `application`, `docker`, and
   `workflow-validation` jobs.
@@ -73,37 +87,70 @@ the exact source SHA and immutable registry digest from that run here.
   provenance, and a run-summary digest are generated. The image is not
   deployed automatically.
 
-## Validation and pending checks
+## Integration and image validation
 
-Initial read-only audit found local `HEAD` at
-`bb08e4a738ccd18dc3597b39984752ab5b8283a8`. The required latest-branch fetch
-was completed in an isolated temporary Git repository and returned that same
-`dev/modern-ui` head. There were no intervening Goal 02 commits to merge or
-review. A fetch attempt through the P01 worktree was blocked because its Git
-index/ref metadata lives under the Goal 02 checkout; no Goal 02 files or refs
-were changed.
+- PR #27 merged through GitHub's protected PR endpoint as
+  `64ac577d24764d24736fdd037a17f669b16eeb38`. Its integration `Fork CI` run
+  `53176920068` passed `application`, `docker`, and `workflow-validation`.
+- Goal 02's PR #28 advanced `dev/modern-ui` to
+  `0411ff27047cef61ba4a80da7474c28f86fe2ac1`. That diff changed UI, theme,
+  design documentation, and browser tests; it did not overlap the preview
+  workflow or deployment templates. PR #29 was synchronized to that base and
+  revalidated before merge.
+- PR #29 merged through the protected endpoint as
+  `f1decce537dc73e9cc0a72736ae03c6c11f0c387`. Integration `Fork CI` run
+  [53179345707](https://github.com/woobble/recipes/actions/runs/53179345707)
+  passed all three required jobs. Preview publisher run
+  [53179345748](https://github.com/woobble/recipes/actions/runs/53179345748)
+  completed successfully after validating that exact commit and CI run.
+- The first publish attempt, run
+  [53176920182](https://github.com/woobble/recipes/actions/runs/53176920182),
+  stopped before publishing because `docker/metadata-action` could not infer
+  a ref from the intentionally detached SHA checkout. PR #29 changed it to
+  GitHub workflow context. No image tag was published by the failed run.
 
-PR [#27](https://github.com/woobble/recipes/pull/27) is open and clean against
-`dev/modern-ui`; it has not been merged. On the initial signed P01 head
-`3da450963a8bbbbe2da577f1abdbdeb26cc92d56`, and again on the final report
-update head `e9056975ac57986db97954caaab64983934eeffd`, all required checks
-passed in both push and PR runs. The final-head runs are
-[53169553502](https://github.com/woobble/recipes/actions/runs/53169553502)
-and [53169559927](https://github.com/woobble/recipes/actions/runs/53169559927);
-each passed `application`, `docker`, and `workflow-validation`.
+Published image:
 
-The post-merge publishing run, actual image digest, registry metadata,
-two-architecture pull, running-app checks, Caddy/OIDC smoke checks, and
-production-isolation checks remain pending. Full app and host validation needs
-the confirmed preview host and a disposable Pocket ID client. Synthetic
-validation must happen before any owner-approved real data refresh.
+```text
+source commit: f1decce537dc73e9cc0a72736ae03c6c11f0c387
+commit tag: ghcr.io/woobble/recipes:sha-f1decce537dc73e9cc0a72736ae03c6c11f0c387
+preview tag: ghcr.io/woobble/recipes:preview
+immutable reference: ghcr.io/woobble/recipes@sha256:dbecc8d31987caee086613dca5a9880a96394ba3bbc752cd3a8a39891033219d
+```
 
-Local validation passed: actionlint 1.7.12 accepted both fork CI and the new
-publisher workflow; PyYAML parsed the workflow and Compose files; Docker
-Compose accepted the preview config with synthetic environment values; the
-initializer and sanitizer passed shell/Python syntax checks; and an isolated
-initializer smoke test created `.env` with mode `0600`. These checks do not
-replace protected PR CI or the later multi-architecture publisher run.
+Both tags resolve to the same OCI image index digest. Registry inspection
+confirmed `linux/amd64` child digest
+`sha256:1c1fb54c8cd0f6d09baf2e6dab704c4b70ae1beeeedd4acbd144b48b782ba0cb`
+and `linux/arm64` child digest
+`sha256:6741e1df59002cce9cd59526f94dfaa7391b00e5db6a23ce9191f7f93ea9d683`.
+The actual platform configs carry the OCI source, revision, version, ref, and
+title labels; revision is the source SHA above. The metadata action emitted
+only the SHA tag, and the guarded post-build step moved `preview`; no `latest`
+or stable/production tag was generated.
+
+Each platform has an OCI attestation manifest containing an SPDX SBOM
+(`https://spdx.dev/Document`) and SLSA provenance (`https://slsa.dev/provenance/v1`).
+GitHub artifact attestation [89858380](https://github.com/woobble/recipes/attestations/89858380)
+names the image index digest, source commit, `dev/modern-ui` ref, publisher
+workflow, and run `53179345748`; the API response includes a Sigstore
+signature and Rekor transparency-log entry. The run log also confirms the
+attestation upload to both the repository and GHCR.
+
+The initial repository checks passed: workflow YAML/actionlint validation,
+Compose parsing with synthetic environment values, initializer and sanitizer
+syntax checks, and a mode-`0600` environment initializer smoke test. The
+protected CI and successful registry build above validated the merged
+workflow. This environment did not independently verify the Sigstore bundle
+with `gh attestation verify` because the installed GitHub CLI lacks that
+subcommand; the signed bundle, transparency-log record, in-toto predicate,
+subject digest, source SHA, and workflow invocation were inspected in the
+GitHub attestations API.
+
+Runtime app startup, database migrations, theme switching, recipe image
+loading, authentication/logout, space membership, permission enforcement,
+Caddy routing, and server-side isolation checks remain pending. They require
+the confirmed host and a disposable Pocket ID client. Synthetic data must be
+used first. Any real-data refresh still requires separate owner approval.
 
 ## Data, auth, and safety boundaries
 
@@ -124,13 +171,13 @@ content; access to any copied content still requires explicit owner approval.
 
 ## Remaining work
 
-1. Keep PR #27 open for owner review. Before integration, fetch the latest
-   `dev/modern-ui`, review any intervening changes, update only within P01's
-   scope if needed, and keep integration behind the protected PR checks.
-2. After protected integration, capture the successful image digest and
-   inspect SBOM/provenance metadata. Do not publish from the feature branch.
-3. Obtain owner confirmation of host name and server configuration before
-   installing Compose or Caddy. Do not change production authentication.
-4. Complete synthetic app, theme, image, OIDC, logout, space membership, and
-   permission validation on the isolated preview before considering any
-   real-data snapshot. Real-data copy requires separate explicit approval.
+1. If manual dispatch is needed, open a separate, narrowly scoped protected
+   PR to `main` containing only `.github/workflows/preview-image.yml`. Keep
+   its publishing guard restricted to `dev/modern-ui`; do not include UI
+   changes. No such `main` PR was opened.
+2. Obtain owner confirmation of the host, actual hostname, current Caddy
+   configuration, filesystem paths, and firewall/routing before deploying.
+3. Use synthetic data for runtime startup, migration, asset, theme, OIDC,
+   logout, membership, and permission checks. Do not change production auth.
+4. Copy production data only after separate owner approval, using the
+   documented one-way backup/restore and credential-sanitization procedure.
