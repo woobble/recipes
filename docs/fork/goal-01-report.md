@@ -4,10 +4,14 @@
 
 The approved specification is imported verbatim and the design-dependent
 architecture review is complete. No product UI, frontend business logic or
-backend behavior was changed. This report is prepared for protected
-integration through PR [#25](https://github.com/woobble/recipes/pull/25),
-targeting `dev/modern-ui`. That PR must pass the final head's required checks
-before it is marked ready and merged. `main` remains unchanged.
+backend behavior was changed. Integration through PR
+[#25](https://github.com/woobble/recipes/pull/25) is blocked on final-head CI:
+the PR remains draft and unmerged because GitHub has not produced the required
+checks. Manual dispatch of the existing `Fork CI` workflow returned HTTP 422
+with `Actions has been disabled for this repository`. The read-only Actions
+permissions endpoint reports Actions enabled and the workflow is active, so
+the cause of this GitHub-side mismatch is unresolved. No protection was
+bypassed; `main` remains unchanged.
 
 The source attachment and committed copy have the same SHA-256:
 `1af292abc6ba4012a11ce23b66fc87dea838315712f22c8de56a1777bd7e5bb3`.
@@ -190,16 +194,21 @@ Signed commits on this branch:
 - `e26f2ec16ba4389e33ddf546f3e94aae7b7e9fc5` — verbatim design spec.
 - `d39d74469f83bb17ccb79ef82bc00399c6444e42` — design-dependent architecture
   reconciliation.
+- `b91ac59c77fb91063a9bac5e2c3bb9f486f17efe` — final design-dependent report
+  reconciliation.
 
 Each local commit is SSH-signed with the configured ED25519 key and was
 verified by `git verify-commit`. PR [#25](https://github.com/woobble/recipes/pull/25)
 targets `dev/modern-ui`; it is the existing protected integration vehicle.
 At pushed head `e63ebf51cbe437dc4330d8470d9e166dbc48823e`, `application`,
 `docker` and `workflow-validation` passed in push run `53041359727` and PR
-run `53041366569`. The Docker job did not publish an image. The design-spec
-and architecture commits are newer and require their own final head checks
-before marking the PR ready and merging. Their final run IDs and outcomes are
-reported in the final user-facing completion report.
+run `53041366569`. The Docker job did not publish an image. Those runs predate
+the specification import and do not validate the current PR head. At
+`b91ac59c77fb91063a9bac5e2c3bb9f486f17efe`, no checks were reported for the
+branch. Dispatching `Fork CI` on this branch was rejected with HTTP 422 as
+described above. The required contexts remain `application`, `docker`, and
+`workflow-validation`; without successful current-head checks, PR #25 cannot
+be marked ready or merged under the existing protection.
 
 ## Remaining limitations and Goal 02 recommendation
 
