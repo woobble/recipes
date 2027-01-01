@@ -78,3 +78,38 @@ production proxy/CDN behavior, concurrent users, low-end mobile devices or
 image CDN performance. Browser fixture meal-plan dates are relative to the
 run date, so screenshots should be compared with the recorded capture time.
 No production code was changed to optimize these results.
+
+## Goal 02 design-system comparison
+
+The same disposable SQLite fixture, 1280 × 900 Chromium setup and route
+readiness measurement were used after the shared theme and font changes.
+This is a single local comparison run, not a population performance claim.
+
+| Page | Warm median to visible fixture content | First navigation request count | First navigation transferred bytes |
+|---|---:|---:|---:|
+| Home | 423 ms | 34 | 42,244 |
+| Recipe library | 383 ms | 35 | 47,303 |
+| Recipe detail | 492 ms | 43 | 463,986 |
+
+The detail first-navigation byte count includes the fixture image and
+first-use resources; its four warm navigations transferred about 13–14 KB
+each. Compared with Goal 01, the first navigation added two requests on home
+and library and three on recipe detail. Home and detail warm medians were
+lower in this run; library was 7 ms higher. Such small local timing
+differences are within the noise of these single-run observations. The
+different first-use recipe image transfer also means the detail first-byte
+totals should not be read as a same-image comparison.
+
+The final Vite build processed 1,421 modules and took 3.66 seconds of wall
+time in one run. Raw main assets were 2,150,000-byte JavaScript and
+493,997-byte CSS, compared with Goal 01's 2,136,490 and 482,663 bytes
+(increases of 13,510 bytes / 0.63% and 11,334 bytes / 2.35%). Inter's local
+regular and italic WOFF2 assets are 352,240 and 387,976 bytes (740,216 total)
+and are included in the existing asset pipeline. The build remains free of
+source-map output. Existing large-chunk, editor `eval`, locale-import,
+Vite-config and PWA deprecation warnings remain; this goal did not broaden
+into build optimization.
+
+The full per-route samples and environment are recorded in
+`/tmp/recipes-goal02-browser-final3/performance-baseline.json`. The
+Goal 01 measurements above remain intact as the historical comparison.

@@ -12,32 +12,28 @@ framework rewrite. The canonical spec is
   current against each exact upstream merge SHA.
 - Keep the product name and final logo artwork open. Use a neutral working
   label in design artifacts and preserve user/space branding.
-- Before implementation, resolve how pre-existing `TANDOOR` preference
-  records map to the System default without overwriting an explicit user
-  choice. Keep the approved device-local System path as the working
-  recommendation until then.
-- Confirm font file provenance and license, and identify the deployment URL
-  needed for a running-instance corresponding-source link.
+- Preserve pre-existing `TANDOOR` and `TANDOOR_DARK` records. Upstream does
+  not distinguish an explicit Light selection from its old default; do not
+  silently migrate either. A genuinely unset value resolves to System.
+- Inter provenance and OFL 1.1 notices are recorded in
+  [design-system.md](design-system.md). The deployment-specific URL for a
+  running-instance corresponding-source link remains to be determined.
 - Establish a disposable Pocket ID OIDC provider and plugin fixture for
   later authentication and extension-point regression work.
 
 ## Phase 1: shared theme, tokens and appearance
 
-Retain Vuetify as the renderer. Implement the approved light and dark semantic
-tokens in `vue3/src/vuetify.ts`, add scoped custom tokens only where Vuetify
-does not provide a suitable semantic slot, and apply typography/geometry via
-global component defaults. Locally bundle Inter only after its exact license
-and required notice are verified. Preserve Font Awesome/Vuetify icons and all
-existing status/action aliases.
-
-Implement Light, Dark and System. Save Light/Dark through existing supported
-server values; keep System in `DeviceSettings` and never send an unsupported
-enum. Add an early effective-theme initializer and align SPA and Django
-templates so system mode does not produce a wrong-theme flash. Preserve
-space-specific theme, logo and custom CSS. Compare both themes across forms,
-dialogs, calendar, editor, notifications, authentication, print and legacy
-views. Validate normal/large text and control contrast in actual states;
-passing the static token table alone is insufficient.
+**Goal 02 implementation:** completed on `feature/goal-02-design-system`,
+pending protected integration to `dev/modern-ui`. Vuetify remains the
+renderer; the approved semantic palette, Inter 4.1 WOFF2 assets and OFL 1.1
+notice, shared geometry/defaults and Light/Dark/System resolver are
+implemented. Existing Font Awesome/Vuetify icons and status/action aliases
+remain. System is device-local and never sent to the server. An external
+early bootstrap aligns the Vue and Django template foundation. Actual
+appearance browser tests, visual captures, axe scans, build and backend
+validation are recorded in [goal-02-report.md](../goal-02-report.md). The
+new-account System default remains constrained by upstream's ambiguous
+`TANDOOR` default; existing values are preserved.
 
 ## Phase 2: application shell and navigation
 
@@ -143,11 +139,10 @@ improvement without applicable measurements.
 
 ## Known conflicts and unresolved implementation decisions
 
-- The spec requires System by default, while the upstream server enum only
-  stores Light/Dark. A device-local System preference avoids a schema change,
-  but old `TANDOOR` values do not reveal whether Light was deliberately
-  chosen. Preserve stored values unless the upgrade policy is explicitly
-  decided.
+- Upstream stores only Light/Dark. A genuinely unset value resolves to System;
+  existing `TANDOOR` values remain Light because the schema cannot distinguish
+  an explicit choice from the previous default. The `DeviceSettings` System
+  override remains per-device.
 - `SearchPage` currently persists only `grid`/`table`; three views require a
   compatible local-setting normalization and a third presentation.
 - The shell currently has three direct phone tabs; the spec requires four.
@@ -157,19 +152,18 @@ improvement without applicable measurements.
   set. Retain the current calendar until tests establish parity.
 - The spec asks for an original icon/wordmark but leaves final logo artwork
   and product name unselected. Do not invent either.
-- Inter licensing/provenance, final color contrast, source URL and trademark
-  clearance need implementation-time review. Legal questions need qualified
+- The Inter files and OFL notice are recorded. The source URL for a running
+  deployment and trademark clearance remain. Legal questions need qualified
   counsel; this is not a legal opinion.
 
-## Recommended Goal 02 scope
+## Next recommended scope
 
-Begin Phase 1 only: token/theme module, Inter licensing decision, Light/Dark/
-System compatibility, early theme initialization and representative visual
-checks across SPA and legacy templates. Include the smallest shell integration
-needed to expose the preference. Keep full navigation and page redesign for
-later goals after this foundation passes compatibility and accessibility
-checks. Do not select product branding or implement the mobile agenda as part
-of Goal 02 without separate approval.
+The design-system and appearance foundation in Phase 1 is complete once its
+protected PR and required CI finish. A later goal can implement the
+application shell/navigation from Phase 2, starting with upstream route and
+plugin parity checks. Keep Phase 3+ page redesign, branding and all other
+explicitly excluded Goal 02 work out of this phase. Do not begin it
+automatically.
 
 ## Cross-phase acceptance gates
 

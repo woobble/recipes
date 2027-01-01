@@ -139,6 +139,35 @@ existing user-controlled settings. The new product palette is the fallback;
 do not overwrite space branding. Verify interaction between a space's custom
 stylesheet and both product themes, especially contrast and logo visibility.
 
+## Goal 02 implementation update
+
+The recommended approach above is now implemented without changing the user
+preference API. Exact runtime precedence, early initialization, save failure
+handling, user/account transitions, print behavior and legacy limitations
+are recorded in [appearance-implementation.md](appearance-implementation.md).
+The small implementation uses `TANDOOR_DEVICE_SETTINGS.appearance =
+"system"`, keeps explicit Light/Dark server-backed, runs a static bootstrap
+before Vue, and applies both themes through the existing Vuetify instance.
+
+The shared palette is defined once in
+`cookbook/static/css/modern-ui-foundation.css`; `tokens.ts` reads it at Vite
+build time to create the Vuetify theme colors. `vue3/src/modern-ui/styles/`
+and the server-rendered base template import the same CSS. The SPA and
+authenticated legacy Django template received the same initial color-scheme
+and Inter foundation. Anonymous Django pages that are not in the existing
+middleware allowlist still redirect to the SPA login; authentication routing
+was not changed.
+
+Browser validation now covers explicit and system modes, OS changes, reload,
+account transition, print, storage preservation, unavailable preference
+save, genuinely unset settings, legacy template appearance, reduced motion,
+representative rendered contrast and component radii. The System option is
+device-local. Existing stored `TANDOOR` / `TANDOOR_DARK` values are preserved.
+Since upstream does not record whether `TANDOOR` is user-selected or a new
+account's default, an account created with that default cannot be reliably
+made System by default without changing upstream schema or silently changing
+an existing choice. That compatibility limit remains intentional.
+
 ### Alternatives and maintenance
 
 | Option | Benefit | Cost and compatibility |
