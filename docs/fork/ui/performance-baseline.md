@@ -116,21 +116,21 @@ Goal 01 measurements above remain intact as the historical comparison.
 
 ## Goal 03 branding and shell comparison
 
-The Goal 03 production Vite build completed in 4.06 seconds total: 2.81
-seconds for 1,430 client modules and 57 ms for the service worker. The raw
-main JavaScript asset is 2,162,623 bytes versus 2,150,000 after Goal 02
-(+12,623 bytes, 0.59%). Main CSS is 496,020 bytes versus 493,997 (+2,023
-bytes, 0.41%). The new shared artwork totals 35,556 bytes across the light,
+The final Goal 03 production Vite build completed in 3.38 seconds total: 2.50
+seconds for 1,430 client modules and 42 ms for the service worker. The raw
+main JavaScript asset is 2,162,691 bytes versus 2,150,000 after Goal 02
+(+12,691 bytes, 0.59%). Main CSS is 496,088 bytes versus 493,997 (+2,091
+bytes, 0.42%). The new shared artwork totals 35,556 bytes across the light,
 dark, monochrome, maskable and wordmark SVG/PNG assets. Inter was already
 bundled in Goal 02, so this goal adds no font request or runtime dependency.
 No additional initial request was measured: at the same three routes the
 single run recorded 33 requests for home, 34 for library and 42 for recipe
 detail, compared with Goal 02's 34, 35 and 43.
 
-The current first-navigation functional-ready times were 534 ms, 433 ms and
-746 ms; four warmed navigations gave medians of 423 ms, 385 ms and 549 ms.
-Goal 02 medians were 423 ms, 383 ms and 492 ms. In this one-run local sample,
-home was unchanged, library was 2 ms higher and recipe detail 57 ms higher.
+Four warmed navigations gave medians of 405 ms, 347 ms and 551 ms for home,
+library and recipe detail. Goal 02 medians were 423 ms, 383 ms and 492 ms.
+In this one-run local sample, home was 18 ms lower, library 36 ms lower and
+recipe detail 59 ms higher.
 These differences are too small and too noisy to support a performance
 regression claim. First-transfer byte totals vary with cached and image
 resources, so they are not treated as a controlled comparison.
@@ -139,8 +139,8 @@ Measurement environment: Playwright Chromium 161.0.8219.4, Node 22.22.2,
 Linux `7.0.0-56-generic x64`, 8 reported CPUs and 15 GiB memory; 1280 × 900,
 synthetic disposable SQLite fixture, local Django runserver, production
 bundle, cache enabled and service workers blocked. The JSON is at
-`/tmp/recipes-goal03-final2-browser-artifacts/performance-baseline.json`.
+`/tmp/recipes-goal03-final4-browser-artifacts/performance-baseline.json`.
 The 80 screenshot suite is under
-`/tmp/recipes-goal03-final2-browser-artifacts/screenshots/`. The captured
+`/tmp/recipes-goal03-final4-browser-artifacts/screenshots/`. The captured
 timings are local reproducibility evidence, not a device-population or
 network benchmark.

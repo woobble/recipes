@@ -128,17 +128,20 @@ rendered color measurements are at
 The Goal 03 Chromium/axe capture scanned 16 synthetic application states at
 1280 × 900: login, About/legal, home, library, recipe detail and editor, meal
 plan, shopping and settings; the authenticated states were captured in Light
-and Dark where applicable. Axe found 66 rule occurrences on 172 nodes across
-six rule IDs: `page-has-heading-one`, `aria-allowed-attr`,
+and Dark where applicable. The final run found 68 rule occurrences on 174
+nodes across six rule IDs: `page-has-heading-one`, `aria-allowed-attr`,
 `aria-required-children`, `button-name`, `aria-progressbar-name` and `label`.
 It found zero `color-contrast` nodes. The shared card-subtitle opacity change
-made the remaining light-theme recipe-detail and editor subtitles readable;
-the About/legal surface also had no contrast finding. This is a scoped
-automated sample, not a complete audit or a WCAG conformance claim.
+made the remaining light-theme recipe-detail and editor subtitles readable.
+A narrowly scoped disabled file-upload prompt opacity adjustment raised its
+light-surface contrast from 1.97:1 to above the 3:1 non-text target while
+retaining its disabled affordance. The About/legal surface also had no
+contrast finding. This is a scoped automated sample, not a complete audit or
+a WCAG conformance claim.
 
-The artifact is `/tmp/recipes-goal03-final2-browser-artifacts/accessibility-baseline.json`.
+The artifact is `/tmp/recipes-goal03-final4-browser-artifacts/accessibility-baseline.json`.
 The 80 visual screenshots from the same run are under
-`/tmp/recipes-goal03-final2-browser-artifacts/screenshots/`. Remaining axe
+`/tmp/recipes-goal03-final4-browser-artifacts/screenshots/`. Remaining axe
 findings are inherited ARIA role/attribute structure, unnamed controls,
 missing level-one headings, progress indicators without names and missing
 form labels. Pocket ID/OIDC and a production plugin deployment were not part

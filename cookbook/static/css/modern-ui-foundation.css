@@ -113,6 +113,12 @@
     --modern-motion-slow: 250ms;
 }
 
+/* Preserve the disabled affordance while keeping its prompt readable on the
+   light surface (Vuetify's default .38 disabled opacity measured 1.97:1). */
+.v-file-upload-dropzone.v-file-upload-dropzone--disabled {
+    opacity: 0.6;
+}
+
 html[data-appearance="dark"] {
     color-scheme: dark;
     --modern-background: var(--ds-dark-background);

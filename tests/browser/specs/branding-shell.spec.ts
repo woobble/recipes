@@ -76,6 +76,23 @@ test('default branding follows explicit appearance and System appearance', async
   await expect(page.locator('#app .v-application')).toHaveClass(/v-theme--light/)
 })
 
+test('the existing user Show Logo preference hides and restores the default brand', async ({page}) => {
+  await login(page)
+  const mark = page.locator('.modern-brand-lockup')
+  await expect(mark).toBeVisible()
+
+  await page.goto('/settings/cosmetic')
+  const showLogo = page.getByRole('checkbox', {name: 'Show Logo', exact: true})
+  await expect(showLogo).toBeChecked()
+  await showLogo.uncheck()
+  await page.getByRole('button', {name: 'Save', exact: true}).first().click()
+  await expect(mark).toHaveCount(0)
+
+  await showLogo.check()
+  await page.getByRole('button', {name: 'Save', exact: true}).first().click()
+  await expect(mark).toBeVisible()
+})
+
 test('About information exposes fork status, attribution, and exact build source when verified', async ({page}) => {
   await login(page)
   await page.locator('.v-app-bar .v-avatar').click()
@@ -118,14 +135,36 @@ test('search, space switching, mobile navigation, and print suppression stay ava
   await page.locator('.v-app-bar .v-avatar').click()
   await expect(page.getByText('Baseline Test Kitchen', {exact: true}).last()).toBeVisible()
   await expect(page.getByText('Baseline Second Kitchen', {exact: true}).last()).toBeVisible()
+  const switchedSpaceLogo = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="8" fill="%23735500"/%3E%3Cpath d="M16 40h32M20 24h24" stroke="white" stroke-width="6"/%3E%3C/svg%3E'
+  let showSwitchedSpaceLogo = false
+  await page.route('**/api/space/current/', async route => {
+    const response = await route.fetch()
+    const space = await response.json()
+    if (showSwitchedSpaceLogo) {
+      space.nav_logo = {
+        id: 988,
+        name: 'synthetic second space logo',
+        file_download: switchedSpaceLogo,
+        preview: switchedSpaceLogo,
+        file_size_kb: 1,
+        created_at: '2027-01-01T00:00:00Z',
+      }
+    }
+    await route.fulfill({response, json: space})
+  })
   let switchRequests = 0
   await page.route('**/api/switch-active-space/*/', async route => {
     switchRequests += 1
+    showSwitchedSpaceLogo = true
     await route.fulfill({status: 200, body: ''})
   })
   await page.getByText('Baseline Second Kitchen', {exact: true}).last().click()
   await expect.poll(() => switchRequests).toBe(1)
-  await expect(page.locator('.v-app-bar .v-avatar')).toBeVisible()
+  const customSpaceLogo = page.locator('img[alt="Custom space logo"]')
+  await expect(customSpaceLogo).toHaveAttribute('src', switchedSpaceLogo)
+  showSwitchedSpaceLogo = false
+  await page.reload()
+  await expect(page.locator('.modern-brand-lockup__wordmark')).toHaveText('tandoor')
 
   await page.setViewportSize({width: 390, height: 844})
   await expect(page.locator('.v-bottom-navigation')).toBeVisible()

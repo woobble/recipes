@@ -99,10 +99,10 @@ record. No production image is built or published by this goal.
 | Django full suite | 1,353 passed against PostgreSQL 16; 18 warnings; no skips, from the latest full backend run on this implementation (no backend changes followed) |
 | Django system check | Passed; no issues |
 | Frozen Yarn install | Passed with `yarn install --frozen-lockfile`; manifests and lockfiles unchanged |
-| Vite production build | Passed; 1,430 client modules, 2.81 s client build plus 57 ms service-worker build (4.06 s total); 171 precache assets; no source maps |
-| Browser regression | 22/22 Playwright tests passed, including existing Goal 02 coverage and Goal 03 branding/shell checks |
+| Vite production build | Passed; 1,430 client modules, 2.50 s client build plus 42 ms service-worker build (3.38 s total); 171 precache assets; no source maps |
+| Browser regression | 23/23 Playwright tests passed, including existing Goal 02 coverage, user Show Logo preference, and custom space-logo rendering after a simulated space switch |
 | Visual capture | 80 screenshots generated outside Git, including the Goal 01/02 capture matrix and Goal 03 shell, mobile, About and custom-space logo states |
-| Axe rendered scan | 16 states, 66 rule occurrences on 172 nodes; zero color-contrast nodes after the shared subtitle adjustment |
+| Axe rendered scan | 16 states, 68 rule occurrences on 174 nodes; zero color-contrast nodes after shared subtitle and disabled upload-prompt contrast adjustments |
 | TypeScript advisory baseline | Identical base and candidate: 1,166 diagnostics in 94 total files (93 under `src/` plus `vite.config.ts`); the existing `Tandoor.vue` error moved with added lines but retains the same message; no new diagnostic location or count |
 | Workflow/config checks | Modified preview workflow passed actionlint; preview workflow, Dependabot, MkDocs and preview Compose YAML parsed successfully |
 | Docker | Local `linux/amd64` image build passed (`sha256:c814e3e2960c905fd06774a3acf6dca13e4d4878b979beadc8b532287c54f2b0`); the local image was removed after inspection and was not pushed |
@@ -114,7 +114,9 @@ local Django, Playwright Chromium 161.0.8219.4 and Node 22.22.2 on Linux
 `7.0.0-56-generic x64`. It did not use production data or real SSO
 credentials. The new browser suite verifies default and custom-space logo
 behavior across appearance changes, About/source text, global search,
-space-switch controls, mobile navigation availability and print suppression.
+space-switch controls, custom logo rendering after a simulated space switch,
+the existing user Show Logo preference, mobile navigation availability and
+print suppression.
 It does not establish real deployment Pocket ID/OIDC or plugin coverage.
 
 Remaining axe findings are inherited ARIA role/attribute structure, unnamed
@@ -129,10 +131,10 @@ are recorded in
 Visual assets and representative captures:
 
 - [Branding overview](ui/assets/goal-03-branding/branding-overview.png)
-- [Branded desktop shell](/tmp/recipes-goal03-final2-browser-artifacts/screenshots/goal03/shell-default-light-desktop.png)
-- [About/legal surface](/tmp/recipes-goal03-final2-browser-artifacts/screenshots/goal03/about-legal-desktop.png)
-- [Branded mobile shell](/tmp/recipes-goal03-final2-browser-artifacts/screenshots/goal03/shell-mobile-light.png)
-- [Custom space logo](/tmp/recipes-goal03-final2-browser-artifacts/screenshots/goal03/custom-space-logo-light.png)
+- [Branded desktop shell](/tmp/recipes-goal03-final4-browser-artifacts/screenshots/goal03/shell-default-light-desktop.png)
+- [About/legal surface](/tmp/recipes-goal03-final4-browser-artifacts/screenshots/goal03/about-legal-desktop.png)
+- [Branded mobile shell](/tmp/recipes-goal03-final4-browser-artifacts/screenshots/goal03/shell-mobile-light.png)
+- [Custom space logo](/tmp/recipes-goal03-final4-browser-artifacts/screenshots/goal03/custom-space-logo-light.png)
 
 The screenshot command and artifact location are described in
 [`regression-testing.md`](ui/regression-testing.md). Browser artifacts are
