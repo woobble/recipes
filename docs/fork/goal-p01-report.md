@@ -5,8 +5,9 @@
 P01's repository-side workflow, deployment templates, scripts, and
 documentation are merged into `dev/modern-ui`. PR [#27](https://github.com/woobble/recipes/pull/27)
 added the pipeline and isolation templates; PR [#29](https://github.com/woobble/recipes/pull/29)
-fixed metadata generation for the SHA-pinned detached checkout. The current
-development head is `f1decce537dc73e9cc0a72736ae03c6c11f0c387`.
+fixed metadata generation for the SHA-pinned detached checkout. The published
+preview image was built from integration commit
+`f1decce537dc73e9cc0a72736ae03c6c11f0c387`.
 
 Goal 02's PR #28 was merged between those P01 PRs. Its UI and design-system
 changes were reviewed before the P01 fix was synced; the follow-up PR diff
