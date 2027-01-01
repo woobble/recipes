@@ -19,10 +19,19 @@ these templates.
 ## Image workflow
 
 `.github/workflows/preview-image.yml` runs for pushes to `dev/modern-ui` and
-supports manual dispatch from that same branch. It rejects other refs and
-events. A requested manual SHA must be a full commit SHA reachable from
-`dev/modern-ui`; pull-request heads and the `test/sync-selftest-*` branches
-cannot pass this gate.
+contains a `workflow_dispatch` input for selecting a full source SHA. The
+automatic push path is active and has published the first preview image.
+GitHub only enables manual dispatch when the workflow file also exists on the
+default branch. This workflow is absent from `main`, so its Actions UI
+dispatch button is not available yet. No `workflow_run` trigger is configured.
+The dispatch limitation can be resolved with a separate protected PR to
+`main` that contains only `.github/workflows/preview-image.yml`; keep the
+workflow job guard restricted to `dev/modern-ui`. No UI changes are needed
+for that proposal, and no such `main` PR has been opened.
+
+A manual source SHA, once dispatch is enabled, must be a full commit SHA
+reachable from `dev/modern-ui`; pull-request heads and the
+`test/sync-selftest-*` branches cannot pass the publishing gate.
 
 Before a build, the workflow waits for a successful `Fork CI` push run for
 that exact SHA and confirms the `application`, `docker`, and
@@ -50,25 +59,39 @@ Clause text, remains part of that source. Keep all existing copyright,
 attribution, warranty, and third-party notices when redistributing the image
 or source. The preview is not a stable release or a production image.
 
-After the publishing workflow succeeds, record these values from its run
-summary:
+The first successful post-merge image was built from
+`f1decce537dc73e9cc0a72736ae03c6c11f0c387` in publishing run
+[53179345748](https://github.com/woobble/recipes/actions/runs/53179345748).
+Its validating Fork CI run was
+[53179345707](https://github.com/woobble/recipes/actions/runs/53179345707);
+the `application`, `docker`, and `workflow-validation` jobs all passed.
+The immutable image reference is:
 
 ```text
-source commit: <full SHA>
-commit tag: ghcr.io/woobble/recipes:sha-<full SHA>
-immutable image: ghcr.io/woobble/recipes@sha256:<digest>
+source commit: f1decce537dc73e9cc0a72736ae03c6c11f0c387
+commit tag: ghcr.io/woobble/recipes:sha-f1decce537dc73e9cc0a72736ae03c6c11f0c387
+preview tag: ghcr.io/woobble/recipes:preview
+immutable image: ghcr.io/woobble/recipes@sha256:dbecc8d31987caee086613dca5a9880a96394ba3bbc752cd3a8a39891033219d
+linux/amd64 manifest: sha256:1c1fb54c8cd0f6d09baf2e6dab704c4b70ae1beeeedd4acbd144b48b782ba0cb
+linux/arm64 manifest: sha256:6741e1df59002cce9cd59526f94dfaa7391b00e5db6a23ce9191f7f93ea9d683
 ```
 
 Inspect the registry manifest and verify the signed provenance with:
 
 ```sh
-docker buildx imagetools inspect ghcr.io/woobble/recipes:sha-<full-SHA>
-gh attestation verify oci://ghcr.io/woobble/recipes@sha256:<digest> \
+docker buildx imagetools inspect ghcr.io/woobble/recipes:sha-f1decce537dc73e9cc0a72736ae03c6c11f0c387
+gh attestation verify oci://ghcr.io/woobble/recipes@sha256:dbecc8d31987caee086613dca5a9880a96394ba3bbc752cd3a8a39891033219d \
   --repo woobble/recipes
 ```
 
-The BuildKit SBOM and provenance are attached to the OCI image index. The
-workflow summary gives the exact digest to use for checks and deployment.
+Registry inspection confirmed both tags resolve to the same OCI index digest.
+The index has AMD64 and ARM64 image manifests plus BuildKit attestation
+manifests. Each platform's attestation layers identify SPDX SBOM and SLSA
+provenance predicates. GitHub artifact attestation
+[89858380](https://github.com/woobble/recipes/attestations/89858380) is signed
+for the image index digest and names the source commit and publishing workflow.
+Use the immutable digest for checks and deployment. The publisher emits no
+`latest`, `stable`, or production tag.
 
 ## Deployment layout and isolation
 
