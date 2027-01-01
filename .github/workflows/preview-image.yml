@@ -29,6 +29,8 @@ jobs:
       contents: read
     outputs:
       source_sha: ${{ steps.validate.outputs.source_sha }}
+      source_date: ${{ steps.validate.outputs.source_date }}
+      upstream_version: ${{ steps.validate.outputs.upstream_version }}
       ci_run_id: ${{ steps.validate.outputs.ci_run_id }}
     steps:
       - uses: actions/checkout@v7
@@ -77,6 +79,12 @@ jobs:
             echo "::error::The requested commit is not an ancestor of dev/modern-ui."
             exit 1
           fi
+          source_date_raw="$(git show -s --format=%cI "$source_sha")"
+          source_date="$(date -u --date="$source_date_raw" +'%Y-%m-%dT%H:%M:%SZ')"
+          upstream_version="$(git describe --tags --abbrev=0 "$source_sha" 2>/dev/null || true)"
+          if [[ ! "$upstream_version" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            upstream_version=""
+          fi
 
           deadline=$((SECONDS + 2400))
           ci_run_id=""
@@ -118,12 +126,20 @@ jobs:
 
           {
             echo "source_sha=$source_sha"
+            echo "source_date=$source_date"
+            echo "upstream_version=$upstream_version"
             echo "ci_run_id=$ci_run_id"
           } >> "$GITHUB_OUTPUT"
           {
             echo "### Preview source validated"
             echo "- Integration ref: \`refs/heads/dev/modern-ui\`"
             echo "- Source commit: \`${source_sha}\`"
+            echo "- Source commit date (committer timestamp): \`${source_date}\`"
+            if [[ -n "$upstream_version" ]]; then
+              echo "- Integrated upstream release: \`${upstream_version}\`"
+            else
+              echo "- Integrated upstream release: unavailable from reachable release tags"
+            fi
             echo "- Fork CI run: [${ci_run_id}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${ci_run_id})"
             echo "- Required jobs: \`application\`, \`docker\`, \`workflow-validation\` (all successful)"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -159,6 +175,10 @@ jobs:
 
       - name: Build frontend assets
         working-directory: ./vue3
+        env:
+          VITE_FORK_SOURCE_REVISION: ${{ needs.validate.outputs.source_sha }}
+          VITE_FORK_SOURCE_DATE: ${{ needs.validate.outputs.source_date }}
+          VITE_FORK_UPSTREAM_VERSION: ${{ needs.validate.outputs.upstream_version }}
         run: yarn build
 
       - uses: docker/setup-qemu-action@v4
@@ -198,8 +218,8 @@ jobs:
           tags: |
             type=raw,value=sha-${{ needs.validate.outputs.source_sha }}
           labels: |
-            org.opencontainers.image.title=Tandoor Recipes Preview
-            org.opencontainers.image.description=Modern UI preview image for the woobble/recipes fork
+            org.opencontainers.image.title=Tandoor Modern Preview
+            org.opencontainers.image.description=Unofficial modified Tandoor Recipes fork preview
             org.opencontainers.image.source=https://github.com/woobble/recipes
             org.opencontainers.image.revision=${{ needs.validate.outputs.source_sha }}
             org.opencontainers.image.version=sha-${{ needs.validate.outputs.source_sha }}
