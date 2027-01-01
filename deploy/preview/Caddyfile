@@ -1,0 +1,10 @@
+# Template only. Confirm the hostname and the existing Caddy listener/configuration
+# before installing this site block. Generate a bcrypt hash with `caddy hash-password`
+# and replace the placeholder; do not put a plaintext password here.
+recipes-dev.fstbrg.de {
+	encode zstd gzip
+	basic_auth {
+		preview-tester REPLACE_WITH_CADDY_BCRYPT_HASH
+	}
+	reverse_proxy 127.0.0.1:8083
+}

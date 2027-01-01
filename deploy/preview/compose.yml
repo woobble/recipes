@@ -1,0 +1,70 @@
+name: recipes-preview
+
+services:
+  db_recipes:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - database
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  web_recipes:
+    image: ${PREVIEW_IMAGE:-ghcr.io/woobble/recipes:preview}
+    restart: unless-stopped
+    depends_on:
+      db_recipes:
+        condition: service_healthy
+    environment:
+      DB_ENGINE: django.db.backends.postgresql
+      POSTGRES_HOST: db_recipes
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}
+      ALLOWED_HOSTS: ${PREVIEW_HOSTNAME:?set PREVIEW_HOSTNAME in .env}
+      CSRF_TRUSTED_ORIGINS: https://${PREVIEW_HOSTNAME:?set PREVIEW_HOSTNAME in .env}
+      SOCIAL_PROVIDERS: allauth.socialaccount.providers.openid_connect
+      SOCIALACCOUNT_PROVIDERS_FILE: /run/secrets/pocket-id-providers.json
+      SOCIAL_DEFAULT_ACCESS: "0"
+      ENABLE_SIGNUP: "1"
+      DISABLE_EXTERNAL_CONNECTORS: "1"
+      SPACE_AI_ENABLED: "0"
+      EMAIL_HOST: ""
+      EMAIL_HOST_USER: ""
+      EMAIL_HOST_PASSWORD: ""
+      EMAIL_USE_TLS: "0"
+      EMAIL_USE_SSL: "0"
+      S3_ACCESS_KEY: ""
+      S3_SECRET_ACCESS_KEY: ""
+    ports:
+      - "127.0.0.1:${PREVIEW_HTTP_PORT:-8083}:80"
+    volumes:
+      - mediafiles:/opt/recipes/mediafiles
+      - staticfiles:/opt/recipes/staticfiles
+      - ./secrets/pocket-id-providers.json:/run/secrets/pocket-id-providers.json:ro
+    networks:
+      - database
+      - egress
+
+volumes:
+  postgres-data:
+  mediafiles:
+  staticfiles:
+
+networks:
+  database:
+    internal: true
+  egress:
+    driver: bridge

@@ -1,0 +1,4 @@
+.env
+secrets/pocket-id-providers.json
+backups/
+media-staging/
