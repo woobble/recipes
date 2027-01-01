@@ -92,3 +92,33 @@ The automated baseline does not provide complete coverage for:
 Use the same fixture, browser version, viewport and theme for later
 comparisons. Fix findings in scoped implementation work and record new
 results; do not lower or suppress the baseline to make counts look better.
+
+## Goal 02 rendered-theme results
+
+The Goal 02 run scanned 15 rendered states at 1280 × 900: login in Light,
+plus home, library, recipe detail, recipe editor, meal plan, shopping and
+settings in Light and Dark. Axe reported 96 rule occurrences across 200
+nodes and nine distinct non-contrast rule IDs. It reported **zero
+`color-contrast` nodes** in these captures. Remaining findings include
+invalid or incomplete ARIA, unnamed buttons/links/images, missing labels and
+missing level-one headings. Those issues were present in upstream pages and
+are not treated as resolved by the theme work.
+
+The separate browser check measured actual rendered text and filled status
+controls, including the legacy `.bg-*` styles that otherwise override
+Vuetify colors:
+
+| Rendered combination | Light | Dark | Target |
+|---|---:|---:|---:|
+| Representative primary text | 13.69:1 | 15.30:1 | 4.5:1 |
+| Filled Save action | 7.34:1 | 7.27:1 | 4.5:1 |
+| Updated snackbar | 7.34:1 | 9.10:1 | 4.5:1 |
+
+The palette check also verified the 8 px button and 12 px card radii. These
+measurements cover the rendered fixture states only; custom space CSS,
+every control state, all locales, keyboard/screen-reader behavior, zoom and
+all browser combinations were not exhaustively audited. They do not
+establish WCAG 2.2 AA conformance. The machine-readable report is at
+`/tmp/recipes-goal02-browser-final3/accessibility-baseline.json`, and
+rendered color measurements are at
+`/tmp/recipes-goal02-browser-final3/appearance-contrast.json`.

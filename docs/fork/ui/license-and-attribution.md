@@ -86,3 +86,23 @@ imagery without verified rights.
 - Obtain legal review for the AGPLv3/Commons Clause interaction, final notice
   text and any proposed trademark use. Do not rely on ambiguity to remove the
   Commons Clause.
+
+## Goal 02 Inter asset record
+
+The design system now bundles Inter 4.1 variable WOFF2 regular and italic
+files from the [official Inter release](https://github.com/rsms/inter/releases/latest).
+The exact [SIL Open Font License 1.1](https://github.com/rsms/inter/blob/master/LICENSE.txt)
+text is preserved at `cookbook/static/fonts/OFL-1.1-Inter.txt`. The static
+assets are served locally; there is no Google Fonts or other external font
+request. Full file sizes and SHA-256 values are in
+[design-system.md](design-system.md). Latin, Greek, Cyrillic and additional
+symbol coverage were checked with `fc-scan`; CSS retains system sans
+fallbacks for scripts outside the bundled font's coverage.
+
+This font addition does not change the root AGPLv3/Commons Clause conditions,
+the existing third-party notices, or the requirement to provide corresponding
+source for a distributed build. The running application still lacks the
+Goal 01 requested exact-source/legal information surface. Goal 02 did not add
+a product name, logo, license text, revision link or corresponding-source
+screen; this remains a later product/legal integration item. Preserve the
+Inter notice whenever these static assets are packaged.

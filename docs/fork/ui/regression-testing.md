@@ -111,3 +111,70 @@ creation persistence and deletion, import/export uploads, timer/checklist,
 calendar drag/drop, multi-user shopping synchronization, localization/RTL,
 PWA/offline/update, print/PDF and the full role matrix over administration,
 settings and plugin routes.
+
+## Goal 02 appearance test update
+
+The Goal 01 results above remain the unchanged-app reference. The current
+appearance suite adds checks for:
+
+- Explicit Light/Dark API values, reload persistence and independence from OS
+  changes.
+- Device-local System selection, supported server enum preservation, reload,
+  live OS changes and selected control state.
+- Early cached System bootstrap, unrelated local settings preservation,
+  genuinely unset server preferences and failed save recovery.
+- Switching between synthetic users, Light print output, reduced motion,
+  the authenticated legacy Django template, rendered text/action contrast,
+  and shared button/card radii.
+
+The existing axe test scans Login plus Home, Library, Recipe Detail, Editor,
+Meal Plan, Shopping and Cosmetic Settings under both Light and Dark. It
+records axe findings rather than asserting zero violations; the design-system
+test asserts representative rendered foreground/background contrast and
+shared geometry. This is not a WCAG conformance claim.
+
+The same 74 Goal 01 visual artifacts remain the baseline. Goal 02 adds two
+System-mode captures for Settings with emulated Light and Dark OS preferences,
+for 76 generated artifacts total. All screenshots and performance JSON remain
+outside Git.
+
+The final Goal 02 run completed **17 browser tests with 17 passing**. This
+includes the existing visible smoke flows, 15 Light/Dark axe scan states,
+appearance selection and persistence, cached first paint, live OS changes,
+save failure, account transition, print mode, legacy Django template, reduced
+motion, rendered contrast, and the 76-screen capture suite. Artifacts are in
+`/tmp/recipes-goal02-browser-final3/`. Representative captures include:
+
+- Light phone home: `screenshots/light/390x844/home.png`
+- Dark desktop recipe detail: `screenshots/dark/1280x900/recipe-detail.png`
+- System-following dark settings: `screenshots/system/1280x900/settings-system-dark.png`
+
+The final runner used Node `v22.22.2`, Playwright Chromium `161.0.8219.4`,
+Linux `7.0.0-56-generic x64`, locale `en-US`, timezone UTC and one worker.
+The run used the isolated loopback Django server and synthetic SQLite data;
+service workers were blocked. No live credentials, production data or
+external identity provider were used. The screenshots are repeatable
+artifacts, not committed files.
+
+For this local container, Node 22.22.1 did not satisfy the locked jsdom
+engine range, so the pinned Playwright suite was run with Node 22.22.2 and a
+temporary Playwright browser shared-library path. The Python browser runner
+used the repository-pinned requirements except optional LDAP packages because
+`LDAP_AUTH` is false in this isolated test settings module. The test runner
+still builds the production Vite output and starts a disposable SQLite Django
+fixture on loopback. CI uses its regular pinned setup-node/setup-python and
+system packages.
+
+```sh
+PATH=/tmp/node-v22.22.2-linux-x64/bin:$PATH \
+LD_LIBRARY_PATH=/tmp/goal02-browser-deps/rootfs/usr/lib/x86_64-linux-gnu \
+PYTHON=/tmp/goal02-browser-env/bin/python \
+UI_ARTIFACT_DIR=/tmp/recipes-goal02-browser-final3 \
+npm --prefix tests/browser test
+
+The existing advisory `vue-tsc --build --noEmit` baseline remains nonzero:
+both the clean Goal 02 base and candidate produced 1,166 diagnostics in 94
+files. Diagnostic counts by source file and TypeScript error code matched;
+the apparent changed line locations in the modified app entry and preference
+store moved with inserted code. No new diagnostic signature was introduced.
+```

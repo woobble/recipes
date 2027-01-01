@@ -138,9 +138,10 @@ hosting.
 The module split isolates presentation without duplicating stores or route
 definitions. `layouts/` may contain shell presentation pieces only; pages
 remain at their upstream paths. `composables/` must not own business rules.
-The `assets/` area can hold Inter only after the actual font files, provenance
-and license notice are reviewed. Keep the existing Font Awesome/Vuetify icon
-system; the specification explicitly avoids a competing icon framework.
+Inter is bundled under Django's existing static asset path with its full OFL
+1.1 notice so Vue and Django use one copy; it does not occupy a duplicate
+`modern-ui/assets/` tree. Keep the existing Font Awesome/Vuetify icon system;
+the specification explicitly avoids a competing icon framework.
 
 The library has a concrete compatibility gap: `DeviceSettings.search_viewMode`
 currently accepts only `grid` and `table`, while the approved library needs
@@ -175,3 +176,32 @@ decision. Existing per-space names and logos remain user-controlled.
   templates have separate contracts outside the visual component tree.
 - The upstream `develop` comparison is a moving reference. The exact commit
   above must be recorded for each compatibility review.
+
+## Goal 02 implementation update
+
+The original inventory and Goal 01 measurements above remain the baseline.
+Goal 02 adds only the following presentation boundary under
+`vue3/src/modern-ui/`: semantic theme mapping, appearance resolution,
+Vuetify component defaults and a shared foundation stylesheet import. The
+canonical CSS palette and locally licensed Inter files live under
+`cookbook/static/` so Django and Vue share the same source. Existing Vite,
+Yarn, Vue/Vuetify runtime and generated API-client build paths are unchanged.
+
+| File | Goal 02 responsibility | Upstream overlap |
+|---|---|---|
+| `vue3/src/vuetify.ts` | Import semantic theme map/defaults; retain Vuetify instance and icon/locale configuration | High: upstream may change theme roles or defaults |
+| `vue3/src/modern-ui/theme/**` | Fork-owned presentation tokens, role mapping and appearance helpers | Low; reconcile rather than overwrite |
+| `vue3/src/modern-ui/styles/foundation.css` | Import the shared Django/Vue foundation stylesheet into the existing app | Low |
+| `cookbook/static/css/modern-ui-foundation.css` | Canonical token aliases, Inter faces, legacy basics, focus and reduced motion | Medium: packaging/static collection and custom theme changes |
+| `vue3/src/stores/UserPreferenceStore.ts` | Resolve/apply appearance and save device-local System while keeping supported server enums | High: preference/lifecycle changes need review |
+| `vue3/src/types/settings.ts` | Optional device-local `appearance: 'system'` only | Medium: compare upstream settings type additions |
+| `vue3/src/components/settings/CosmeticSettings.vue` | Three localized existing-page choices; no page structure redesign | Medium: cosmetic controls can change upstream |
+| `cookbook/templates/frontend/tandoor.html`, `cookbook/templates/base.html` | Non-sensitive theme data attributes, external early bootstrap and shared CSS | High: Django Vite, CSP and custom-space changes |
+| `vue3/src/apps/tandoor/Tandoor.vue`, `MealPlanView.vue` | Replace existing hard-coded vendor dark colors with active semantic variables | High: compare shell/calendar changes line by line |
+
+No new frontend runtime dependency or manifest/lockfile change was made.
+Existing Font Awesome/Vuetify icons, routes, Pinia stores, plugins, generated
+clients, page sources and layouts remain in place. The approved product name
+and logo remain unresolved and no logo asset was added. See
+[design-system.md](design-system.md) and
+[appearance-implementation.md](appearance-implementation.md).

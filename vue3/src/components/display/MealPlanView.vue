@@ -204,22 +204,22 @@ function dropCalendarItemOnDate(undefinedItem: IMealPlanNormalizedCalendarItem, 
     height: 100%
 }
 
-.cv-item {
+:deep(.cv-item) {
     white-space: inherit !important;
     padding: 0;
     border-radius: 3px !important;
 }
 
 
-.isHovered {
+:deep(.isHovered) {
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
 }
 
-.cv-day.draghover {
-    box-shadow: inset 0 0 0.2em 0.2em rgb(221, 191, 134) !important;
+:deep(.cv-day.draghover) {
+    box-shadow: inset 0 0 0 2px var(--modern-focus-ring) !important;
 }
 
-.modal-backdrop {
+:deep(.modal-backdrop) {
     opacity: 0.5;
 }
 
@@ -234,24 +234,25 @@ having to override as much.
 
 /* Header */
 
-.theme-default .cv-header,
-.theme-default .cv-header-day {
-    background-color: #f0f0f0;
+:deep(.theme-default .cv-header),
+:deep(.theme-default .cv-header-day) {
+    background-color: var(--modern-surface-secondary);
 }
 
-.theme-default .cv-header .periodLabel {
+:deep(.theme-default .cv-header .periodLabel) {
     font-size: 1.5em;
 }
 
 /* Grid */
 
-.theme-default .cv-weeknumber {
-    background-color: #e0e0e0;
-    border-color: #ccc;
-    color: #808080;
+:deep(.theme-default .cv-weeknumber) {
+    background-color: var(--modern-surface-secondary);
+    border-color: var(--modern-border-subtle);
+    color: var(--modern-text-primary);
 }
 
-.theme-default .cv-weeknumber span {
+:deep(.theme-default .cv-weeknumber span) {
+    color: var(--modern-text-primary);
     margin: 0;
     position: absolute;
     top: 50%;
@@ -259,43 +260,55 @@ having to override as much.
     transform: translate(-50%, -50%);
 }
 
-.theme-default .cv-day.past {
-    background-color: #fafafa;
+:deep(.theme-default .cv-day.past) {
+    background-color: var(--modern-background);
 }
 
-.theme-default .cv-day.outsideOfMonth {
-    background-color: #f7f7f7;
+:deep(.theme-default .cv-day.outsideOfMonth) {
+    background-color: var(--modern-surface-secondary);
 }
 
-.theme-default .cv-day.today {
-    background-color: #ffe;
+:deep(.theme-default .cv-day.today) {
+    background-color: var(--modern-primary-container);
 }
 
-.theme-default .cv-day[aria-selected] {
-    background-color: #ffc;
+:deep(.theme-default .cv-day[aria-selected]) {
+    background-color: var(--modern-primary-container);
+}
+
+:deep(.theme-default .d01 .cv-day-number:has(.cv-fom-name)) {
+    background-color: var(--modern-primary-container);
+    color: var(--modern-on-primary-container);
+}
+
+:deep(.theme-default .d01 .cv-day-number .cv-fom-name) {
+    color: var(--modern-on-primary-container);
 }
 
 /* Events */
 
-.theme-default .cv-item {
-    border-color: #e0e0f0;
+:deep(.theme-default .cv-item) {
+    border-color: var(--modern-border-subtle);
     border-radius: 0.5em;
-    background-color: #fff;
+    background-color: var(--modern-surface);
     text-overflow: ellipsis;
 }
 
-.theme-default .cv-item.purple {
-    background-color: #f0e0ff;
-    border-color: #e7d7f7;
+:deep(.theme-default .cv-item.purple) {
+    /* Preserve the calendar's event-type distinction in the shell's dark override. */
+    background-color: var(--modern-info-container) !important;
+    border-color: var(--modern-info);
+    color: var(--modern-text-primary);
 }
 
-.theme-default .cv-item.orange {
-    background-color: #ffe7d0;
-    border-color: #f7e0c7;
+:deep(.theme-default .cv-item.orange) {
+    background-color: var(--modern-warning-container) !important;
+    border-color: var(--modern-warning);
+    color: var(--modern-text-primary);
 }
 
-.theme-default .cv-item.continued::before,
-.theme-default .cv-item.toBeContinued::after {
+:deep(.theme-default .cv-item.continued::before),
+:deep(.theme-default .cv-item.toBeContinued::after) {
     /*
     removed because it breaks a line and would increase item size https://github.com/TandoorRecipes/recipes/issues/2678
     content: " \21e2 ";
@@ -304,51 +317,51 @@ having to override as much.
     content: "";
 }
 
-.theme-default .cv-item.toBeContinued {
+:deep(.theme-default .cv-item.toBeContinued) {
     border-right-style: none;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
 
-.theme-default .cv-item.isHovered.hasUrl {
+:deep(.theme-default .cv-item.isHovered.hasUrl) {
     text-decoration: underline;
 }
 
-.theme-default .cv-item.continued {
+:deep(.theme-default .cv-item.continued) {
     border-left-style: none;
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
 }
 
-.cv-item.span3,
-.cv-item.span4,
-.cv-item.span5,
-.cv-item.span6,
-.cv-item.span7 {
+:deep(.cv-item.span3),
+:deep(.cv-item.span4),
+:deep(.cv-item.span5),
+:deep(.cv-item.span6),
+:deep(.cv-item.span7) {
     text-align: center;
 }
 
 /* Event Times */
 
-.theme-default .cv-item .startTime,
-.theme-default .cv-item .endTime {
+:deep(.theme-default .cv-item .startTime),
+:deep(.theme-default .cv-item .endTime) {
     font-weight: bold;
-    color: #666;
+    color: var(--modern-text-secondary);
 }
 
 /* Drag and drop */
 
-.theme-default .cv-day.draghover {
-    box-shadow: inset 0 0 0.2em 0.2em yellow;
+:deep(.theme-default .cv-day.draghover) {
+    box-shadow: inset 0 0 0 2px var(--modern-focus-ring);
 }
 
-.ghost {
+:deep(.ghost) {
     opacity: 0.5;
-    background: #c8ebfb;
+    background: var(--modern-info-container);
 }
 
 @media (max-width: 767.9px) {
-    .periodLabel {
+    :deep(.periodLabel) {
         font-size: 18px !important;
     }
 }

@@ -217,13 +217,13 @@ function logout() {
 .v-theme--dark {
 
     a:not([class]) {
-        color: #b98766;
+        color: var(--modern-primary);
         text-decoration: none;
         background-color: transparent
     }
 
     a:hover {
-        color: #fff;
+        color: var(--modern-text-primary);
         text-decoration: none
     }
 
@@ -239,88 +239,97 @@ function logout() {
     /* Meal-Plan */
 
     .cv-header {
-        background-color: #303030 !important;
+        background-color: var(--modern-surface-secondary) !important;
     }
 
     .cv-weeknumber, .cv-header-day {
-        background-color: #303030 !important;
-        color: #fff !important;
+        background-color: var(--modern-surface-secondary) !important;
+        color: var(--modern-text-primary) !important;
+    }
+
+    .cv-weeknumber span {
+        color: var(--modern-text-primary) !important;
     }
 
     .cv-day.past {
-        background-color: #333333 !important;
+        background-color: var(--modern-surface-secondary) !important;
     }
 
     .cv-day.today {
-        background-color: rgba(185, 135, 102, 0.2) !important;
+        background-color: color-mix(in srgb, var(--modern-primary) 16%, transparent) !important;
     }
 
     .cv-day.outsideOfMonth {
-        background-color: #0d0d0d !important;
+        background-color: var(--modern-background) !important;
     }
 
     .cv-item {
-        background-color: #4E4E4E !important;
+        background-color: var(--modern-surface-secondary) !important;
     }
 
     .d01 .cv-day-number {
-        background-color: #b98766 !important;
+        background-color: var(--modern-primary) !important;
+        color: var(--modern-on-primary) !important;
+    }
+
+    .d01 .cv-fom-name {
+        color: var(--modern-on-primary) !important;
     }
 
     /* mavon-editor link/image dialog */
 
     .add-image-link {
-        background-color: #212121 !important;
-        color: #fff !important;
+        background-color: var(--modern-surface) !important;
+        color: var(--modern-text-primary) !important;
     }
 
     .add-image-link > i {
-        color: rgba(255, 255, 255, 0.7) !important;
+        color: var(--modern-text-secondary) !important;
     }
 
     .add-image-link .input-wrapper {
-        border-color: #555 !important;
+        border-color: var(--modern-border-subtle) !important;
     }
 
     .add-image-link .input-wrapper input {
-        background-color: #212121 !important;
-        color: #fff !important;
+        background-color: var(--modern-surface) !important;
+        color: var(--modern-text-primary) !important;
     }
 
     .add-image-link .op-btn {
-        color: #fff !important;
+        color: var(--modern-text-primary) !important;
     }
 
     /* mavon-editor dark mode — container + toolbar */
 
     .v-note-wrapper {
-        background-color: #212121 !important;
-        border-color: #555 !important;
+        background-color: var(--modern-surface) !important;
+        border-color: var(--modern-border-subtle) !important;
     }
 
     .v-note-wrapper .v-note-op {
-        background-color: #303030 !important;
-        border-bottom-color: #555 !important;
+        background-color: var(--modern-surface-secondary) !important;
+        border-bottom-color: var(--modern-border-subtle) !important;
     }
 
     /* mavon-editor dark mode — toolbar icons */
 
     .v-note-wrapper .op-icon {
-        color: rgba(255, 255, 255, 0.7) !important;
+        color: var(--modern-text-secondary) !important;
     }
 
     .v-note-wrapper .op-icon:hover {
-        color: #fff !important;
-        background-color: rgba(255, 255, 255, 0.1) !important;
+        color: var(--modern-text-primary) !important;
+        background-color: color-mix(in srgb, var(--modern-text-primary) 10%, transparent) !important;
     }
 
     .v-note-wrapper .op-icon.selected {
-        color: #fff !important;
-        background-color: rgba(255, 255, 255, 0.15) !important;
+        color: var(--modern-text-primary) !important;
+        background-color: color-mix(in srgb, var(--modern-text-primary) 15%, transparent) !important;
     }
 
     .v-note-wrapper .op-icon-divider {
-        border-left-color: #555 !important;
+        border-left-color: var(--modern-border-subtle) !important;
     }
 
     /* mavon-editor dark mode — textarea and wrappers */
@@ -328,85 +337,85 @@ function logout() {
     .auto-textarea-input,
     .content-input-wrapper,
     .auto-textarea-wrapper {
-        color: #e0e0e0 !important;
-        background-color: #212121 !important;
+        color: var(--modern-text-primary) !important;
+        background-color: var(--modern-surface) !important;
     }
 
     .v-note-wrapper .v-show-content,
     .v-note-wrapper .v-show-content-html,
     .v-note-wrapper .v-note-read-model {
-        background-color: #212121 !important;
+        background-color: var(--modern-surface) !important;
     }
 
     .v-note-wrapper .v-note-navigation-wrapper {
-        background-color: rgba(33, 33, 33, 0.98) !important;
+        background-color: color-mix(in srgb, var(--modern-surface) 98%, transparent) !important;
     }
 
     .v-note-wrapper .op-header.popup-dropdown {
-        background-color: #303030 !important;
-        border-color: #555 !important;
+        background-color: var(--modern-surface-secondary) !important;
+        border-color: var(--modern-border-subtle) !important;
         box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3) !important;
     }
 
     /* mavon-editor dark mode — preview panel */
 
     .v-note-wrapper .markdown-body {
-        color: #e0e0e0 !important;
+        color: var(--modern-text-primary) !important;
     }
 
     .v-note-wrapper .markdown-body a {
-        color: #b98766 !important;
+        color: var(--modern-primary) !important;
     }
 
     .v-note-wrapper .markdown-body h1,
     .v-note-wrapper .markdown-body h2 {
-        border-bottom-color: #555 !important;
+        border-bottom-color: var(--modern-border-subtle) !important;
     }
 
     .v-note-wrapper .markdown-body h6 {
-        color: #999 !important;
+        color: var(--modern-text-secondary) !important;
     }
 
     .v-note-wrapper .markdown-body hr {
-        background-color: #555 !important;
+        background-color: var(--modern-border-subtle) !important;
     }
 
     .v-note-wrapper .markdown-body blockquote {
-        color: #999 !important;
-        border-left-color: #555 !important;
-        background-color: rgba(255, 255, 255, 0.05) !important;
+        color: var(--modern-text-secondary) !important;
+        border-left-color: var(--modern-border-subtle) !important;
+        background-color: color-mix(in srgb, var(--modern-text-primary) 5%, transparent) !important;
     }
 
     .v-note-wrapper .markdown-body table tr {
-        background-color: #212121 !important;
-        border-top-color: #555 !important;
+        background-color: var(--modern-surface) !important;
+        border-top-color: var(--modern-border-subtle) !important;
     }
 
     .v-note-wrapper .markdown-body table tr:nth-child(2n) {
-        background-color: #2a2a2a !important;
+        background-color: var(--modern-surface-secondary) !important;
     }
 
     .v-note-wrapper .markdown-body table td,
     .v-note-wrapper .markdown-body table th {
-        border-color: #555 !important;
+        border-color: var(--modern-border-subtle) !important;
     }
 
     .v-note-wrapper .markdown-body code {
-        background-color: rgba(255, 255, 255, 0.1) !important;
-        color: #e0e0e0 !important;
+        background-color: color-mix(in srgb, var(--modern-text-primary) 10%, transparent) !important;
+        color: var(--modern-text-primary) !important;
     }
 
     .v-note-wrapper .markdown-body .highlight pre,
     .v-note-wrapper .markdown-body pre {
-        background-color: #2a2a2a !important;
-        color: #e0e0e0 !important;
+        background-color: var(--modern-surface-secondary) !important;
+        color: var(--modern-text-primary) !important;
     }
 
     .v-note-wrapper .markdown-body kbd {
-        color: #e0e0e0 !important;
-        background-color: #333 !important;
-        border-color: #555 !important;
-        box-shadow: inset 0 -1px 0 #444 !important;
+        color: var(--modern-text-primary) !important;
+        background-color: var(--modern-surface-secondary) !important;
+        border-color: var(--modern-border-subtle) !important;
+        box-shadow: inset 0 -1px 0 var(--modern-border-subtle) !important;
     }
 
     .v-note-wrapper .markdown-body img {
@@ -416,55 +425,55 @@ function logout() {
     /* mavon-editor dark mode — dropdown menus */
 
     .v-note-wrapper .op-icon.dropdown-wrapper .dropdown-item {
-        color: #e0e0e0 !important;
-        background-color: #303030 !important;
+        color: var(--modern-text-primary) !important;
+        background-color: var(--modern-surface-secondary) !important;
     }
 
     .v-note-wrapper .op-icon.dropdown-wrapper .dropdown-item:hover {
-        color: #fff !important;
-        background-color: #424242 !important;
+        color: var(--modern-text-primary) !important;
+        background-color: color-mix(in srgb, var(--modern-text-primary) 10%, var(--modern-surface-secondary)) !important;
     }
 
     /* mavon-editor dark mode — scrollbar */
 
     .v-note-wrapper .scroll-style::-webkit-scrollbar {
-        background-color: #333 !important;
+        background-color: var(--modern-surface-secondary) !important;
     }
 
     .v-note-wrapper .scroll-style::-webkit-scrollbar-thumb {
-        background-color: #555 !important;
+        background-color: var(--modern-border-subtle) !important;
     }
 
     /* markdown display (read-only view in StepView) */
 
     .markdown-body {
-        color: #e0e0e0 !important;
+        color: var(--modern-text-primary) !important;
     }
 
     .markdown-body a {
-        color: #b98766 !important;
+        color: var(--modern-primary) !important;
     }
 
     .markdown-body blockquote {
-        background: rgba(255, 255, 255, 0.05) !important;
-        border-left-color: #555 !important;
+        background: color-mix(in srgb, var(--modern-text-primary) 5%, transparent) !important;
+        border-left-color: var(--modern-border-subtle) !important;
     }
 
     .markdown-body code {
-        background-color: rgba(255, 255, 255, 0.1) !important;
-        color: #e0e0e0 !important;
+        background-color: color-mix(in srgb, var(--modern-text-primary) 10%, transparent) !important;
+        color: var(--modern-text-primary) !important;
     }
 }
 
 .v-theme--light {
     a:not([class]) {
-        color: #b98766;
+        color: var(--modern-primary);
         text-decoration: none;
         background-color: transparent
     }
 
     a:hover {
-        color: #000;
+        color: var(--modern-text-primary);
         text-decoration: none
     }
 

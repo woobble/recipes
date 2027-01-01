@@ -1,0 +1,324 @@
+@font-face {
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/Inter-4.1-Variable.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: Inter;
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/Inter-4.1-Variable-Italic.woff2') format('woff2');
+}
+
+:root {
+    color-scheme: light;
+    --modern-font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    --ds-light-background: #F7F8F5;
+    --ds-light-surface: #FFFFFF;
+    --ds-light-surface-secondary: #EDF0EB;
+    --ds-light-primary: #41694E;
+    --ds-light-on-primary: #FFFFFF;
+    --ds-light-primary-container: #E5EEE4;
+    --ds-light-on-primary-container: #41694E;
+    --ds-light-text-primary: #222B24;
+    --ds-light-text-secondary: #606D63;
+    --ds-light-border-subtle: #E0E6DF;
+    --ds-light-border-control: #78867B;
+    --ds-light-focus-ring: #41694E;
+    --ds-light-secondary: #606D63;
+    --ds-light-success: #27613B;
+    --ds-light-success-on: #FFFFFF;
+    --ds-light-success-container: #E5F1E7;
+    --ds-light-info: #245C9C;
+    --ds-light-info-on: #FFFFFF;
+    --ds-light-info-container: #E7F0FA;
+    --ds-light-warning: #85540A;
+    --ds-light-warning-on: #FFFFFF;
+    --ds-light-warning-container: #FBF1D8;
+    --ds-light-error: #A52D2D;
+    --ds-light-error-on: #FFFFFF;
+    --ds-light-error-container: #F9E5E3;
+
+    --ds-dark-background: #141715;
+    --ds-dark-surface: #1D221E;
+    --ds-dark-surface-secondary: #272E29;
+    --ds-dark-primary: #A4CDA9;
+    --ds-dark-on-primary: #19291B;
+    --ds-dark-primary-container: #2A3D2E;
+    --ds-dark-on-primary-container: #A4CDA9;
+    --ds-dark-text-primary: #F1F4F1;
+    --ds-dark-text-secondary: #ABB6AC;
+    --ds-dark-border-subtle: #343D36;
+    --ds-dark-border-control: #7D8B80;
+    --ds-dark-focus-ring: #A4CDA9;
+    --ds-dark-secondary: #ABB6AC;
+    --ds-dark-success: #9DD5A7;
+    --ds-dark-success-on: #19291B;
+    --ds-dark-success-container: #25372A;
+    --ds-dark-info: #A9CCF6;
+    --ds-dark-info-on: #17283D;
+    --ds-dark-info-container: #223247;
+    --ds-dark-warning: #F5CA79;
+    --ds-dark-warning-on: #30240F;
+    --ds-dark-warning-container: #3B3323;
+    --ds-dark-error: #FFB4AB;
+    --ds-dark-error-on: #3B1A19;
+    --ds-dark-error-container: #3B2827;
+
+    --modern-background: var(--ds-light-background);
+    --modern-surface: var(--ds-light-surface);
+    --modern-surface-secondary: var(--ds-light-surface-secondary);
+    --modern-primary: var(--ds-light-primary);
+    --modern-on-primary: var(--ds-light-on-primary);
+    --modern-primary-container: var(--ds-light-primary-container);
+    --modern-on-primary-container: var(--ds-light-on-primary-container);
+    --modern-text-primary: var(--ds-light-text-primary);
+    --modern-text-secondary: var(--ds-light-text-secondary);
+    --modern-border-subtle: var(--ds-light-border-subtle);
+    --modern-border-control: var(--ds-light-border-control);
+    --modern-focus-ring: var(--ds-light-focus-ring);
+    --modern-success: var(--ds-light-success);
+    --modern-success-on: var(--ds-light-success-on);
+    --modern-success-container: var(--ds-light-success-container);
+    --modern-info: var(--ds-light-info);
+    --modern-info-on: var(--ds-light-info-on);
+    --modern-info-container: var(--ds-light-info-container);
+    --modern-warning: var(--ds-light-warning);
+    --modern-warning-on: var(--ds-light-warning-on);
+    --modern-warning-container: var(--ds-light-warning-container);
+    --modern-error: var(--ds-light-error);
+    --modern-error-on: var(--ds-light-error-on);
+    --modern-error-container: var(--ds-light-error-container);
+
+    --modern-space-1: 4px;
+    --modern-space-2: 8px;
+    --modern-space-3: 12px;
+    --modern-space-4: 16px;
+    --modern-space-5: 20px;
+    --modern-space-6: 24px;
+    --modern-space-8: 32px;
+    --modern-space-10: 40px;
+    --modern-space-12: 48px;
+    --modern-space-16: 64px;
+    --modern-radius-control: 8px;
+    --modern-radius-card: 12px;
+    --modern-radius-dialog: 16px;
+    --modern-motion-fast: 150ms;
+    --modern-motion-normal: 200ms;
+    --modern-motion-slow: 250ms;
+}
+
+html[data-appearance="dark"] {
+    color-scheme: dark;
+    --modern-background: var(--ds-dark-background);
+    --modern-surface: var(--ds-dark-surface);
+    --modern-surface-secondary: var(--ds-dark-surface-secondary);
+    --modern-primary: var(--ds-dark-primary);
+    --modern-on-primary: var(--ds-dark-on-primary);
+    --modern-primary-container: var(--ds-dark-primary-container);
+    --modern-on-primary-container: var(--ds-dark-on-primary-container);
+    --modern-text-primary: var(--ds-dark-text-primary);
+    --modern-text-secondary: var(--ds-dark-text-secondary);
+    --modern-border-subtle: var(--ds-dark-border-subtle);
+    --modern-border-control: var(--ds-dark-border-control);
+    --modern-focus-ring: var(--ds-dark-focus-ring);
+    --modern-success: var(--ds-dark-success);
+    --modern-success-on: var(--ds-dark-success-on);
+    --modern-success-container: var(--ds-dark-success-container);
+    --modern-info: var(--ds-dark-info);
+    --modern-info-on: var(--ds-dark-info-on);
+    --modern-info-container: var(--ds-dark-info-container);
+    --modern-warning: var(--ds-dark-warning);
+    --modern-warning-on: var(--ds-dark-warning-on);
+    --modern-warning-container: var(--ds-dark-warning-container);
+    --modern-error: var(--ds-dark-error);
+    --modern-error-on: var(--ds-dark-error-on);
+    --modern-error-container: var(--ds-dark-error-container);
+}
+
+/* Apply the same non-branding foundation to Django-rendered pages. The
+   optional per-space stylesheet is loaded afterward and remains authoritative. */
+body.modern-ui-legacy {
+    background: var(--modern-background);
+    color: var(--modern-text-primary);
+    font-family: var(--modern-font-family);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.modern-ui-legacy :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--modern-text-primary);
+    font-family: var(--modern-font-family);
+    line-height: 1.3;
+}
+
+.modern-ui-legacy :is(.form-control, .custom-select, .btn) {
+    font-family: var(--modern-font-family);
+    border-radius: var(--modern-radius-control);
+}
+
+.modern-ui-legacy .form-control,
+.modern-ui-legacy .custom-select {
+    color: var(--modern-text-primary);
+    background-color: var(--modern-surface);
+    border-color: var(--modern-border-control);
+}
+
+.modern-ui-legacy .card {
+    color: var(--modern-text-primary);
+    background-color: var(--modern-surface);
+    border: 1px solid var(--modern-border-subtle);
+    border-radius: var(--modern-radius-card);
+}
+
+.modern-ui-legacy a {
+    color: var(--modern-primary);
+}
+
+.modern-ui-legacy :focus-visible {
+    outline: 2px solid var(--modern-focus-ring);
+    outline-offset: 2px;
+}
+
+.v-application {
+    font-family: var(--modern-font-family);
+}
+
+/* Vuetify's default light overlay pushes the approved light primary toward a
+   lower contrast green while a flat button is hovered. Keep a visible state
+   while preserving readable button labels in both palettes. */
+.v-application .v-btn--variant-flat,
+.v-application .v-btn--variant-elevated {
+    --v-hover-opacity: 0.04;
+    --v-activated-opacity: 0.08;
+}
+
+/* Tandoor's legacy theme stylesheet has !important .bg-* rules. Scope this
+   bridge to Vuetify buttons so its token and on-color pair stay in sync. */
+.v-application :is(.v-btn, .v-snackbar).bg-primary {
+    background-color: rgb(var(--v-theme-primary)) !important;
+    color: rgb(var(--v-theme-on-primary)) !important;
+}
+
+.v-application :is(.v-btn, .v-snackbar).bg-secondary {
+    background-color: rgb(var(--v-theme-secondary)) !important;
+    color: rgb(var(--v-theme-on-secondary)) !important;
+}
+
+.v-application :is(.v-btn, .v-snackbar).bg-success,
+.v-application :is(.v-btn, .v-snackbar).bg-save,
+.v-application :is(.v-btn, .v-snackbar).bg-create {
+    background-color: rgb(var(--v-theme-success)) !important;
+    color: rgb(var(--v-theme-on-success)) !important;
+}
+
+.v-application :is(.v-btn, .v-snackbar).bg-info,
+.v-application :is(.v-btn, .v-snackbar).bg-edit {
+    background-color: rgb(var(--v-theme-info)) !important;
+    color: rgb(var(--v-theme-on-info)) !important;
+}
+
+.v-application :is(.v-btn, .v-snackbar).bg-warning,
+.v-application :is(.v-btn, .v-snackbar).bg-cancel {
+    background-color: rgb(var(--v-theme-warning)) !important;
+    color: rgb(var(--v-theme-on-warning)) !important;
+}
+
+.v-application :is(.v-btn, .v-snackbar).bg-error,
+.v-application :is(.v-btn, .v-snackbar).bg-danger,
+.v-application :is(.v-btn, .v-snackbar).bg-delete {
+    background-color: rgb(var(--v-theme-error)) !important;
+    color: rgb(var(--v-theme-on-error)) !important;
+}
+
+/* Vuetify's generated neutral text colors were below normal-text contrast on
+   several existing shared controls. Keep the approved semantic secondary
+   color instead of relying on low-opacity gray. */
+.v-application .v-field-label {
+    color: var(--modern-text-secondary);
+    opacity: 1;
+}
+
+.v-application .v-field--focused .v-field-label {
+    color: var(--modern-primary);
+}
+
+.v-application .v-field--error .v-field-label {
+    color: var(--modern-error);
+}
+
+.v-application .v-label:not(.v-field-label),
+.v-application .v-list-item-subtitle:not(.text-info):not(.text-warning):not(.text-success):not(.text-error),
+.v-application .v-list-subheader__text {
+    color: var(--modern-text-secondary);
+    opacity: 1;
+}
+
+.v-application .v-messages:not(.text-info):not(.text-warning):not(.text-success):not(.text-error) {
+    color: var(--modern-text-secondary);
+    opacity: 1;
+}
+
+.v-application .material-multiselect {
+    --ms-placeholder-color: var(--modern-text-secondary);
+}
+
+.v-application .text-h1,
+.v-application h1 {
+    font-size: clamp(1.75rem, 2.5vw, 2rem);
+    line-height: 1.25;
+}
+
+.v-application .text-h2,
+.v-application h2 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+}
+
+.v-application .text-h3,
+.v-application h3 {
+    font-size: 1.375rem;
+    line-height: 1.35;
+}
+
+.v-application .markdown-body {
+    font-family: var(--modern-font-family);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.v-application .v-dialog > .v-overlay__content > .v-card {
+    border-radius: var(--modern-radius-dialog);
+}
+
+.v-card.rounded-modern-card {
+    border-radius: var(--modern-radius-card);
+}
+
+/* vueform/multiselect can append its menu outside the Vuetify theme root. */
+.multiselect-dropdown,
+.multiselect-options,
+.multiselect-option {
+    color: var(--modern-text-primary) !important;
+    background-color: var(--modern-surface) !important;
+}
+
+.v-application :focus-visible {
+    outline: 2px solid var(--modern-focus-ring);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

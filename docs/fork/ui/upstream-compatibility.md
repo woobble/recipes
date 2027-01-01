@@ -144,3 +144,42 @@ server Light/Dark choice and the new System default also needs an explicit
 upgrade policy. Full route, role, print, offline, localization and mobile
 calendar parity remains implementation/test work; this baseline does not
 claim those behaviors have been redesigned or verified.
+
+## Goal 02 reconciliation update
+
+Goal 02 keeps route identities, dynamic plugin route/nav providers, generated
+clients, domain stores, permissions and page structures untouched. Fork
+presentation lives in the existing Vue/Vuetify runtime. Inter and the
+canonical palette are shared through Django static assets; a single Vuetify
+instance still owns theme state. The appearance API enum is unchanged and
+System is encoded only in the pre-existing device settings JSON.
+
+Changes with the largest upstream overlap are now the theme config and
+preference store, cosmetic controls, shell/vendor theme styles, calendar
+presentation styles, and Django bootstrap templates. Every future upstream
+sync should compare the exact new upstream SHA in those files. In particular:
+
+- Reconcile new Vuetify colors/aliases against
+  `modern-ui/theme/themes.ts`; keep action/status roles semantic.
+- Reconcile new user settings fields and account init/session lifecycle
+  against the device-local System precedence and async request revision guard.
+- Reconcile custom CSS, logos, space/user navigation colors and CSP/template
+  changes against both bootstrap templates and the external early script.
+- Reconcile calendar/editor/multiselect CSS changes with the active token
+  variables while retaining events, slots and library behavior.
+- Run appearance and browser regression tests after a clean merge. A clean
+  Git merge still does not prove first-paint or theme parity.
+
+The `vue3/src/modern-ui/` module currently contains only the pieces needed by
+this goal. It does not duplicate routes, pages, stores, APIs or domain logic.
+Route and component inventory comparisons remain useful at future upstream
+syncs, but no new inventory script was added in Goal 02 because route
+definitions were not changed.
+
+The first rendered review found that upstream's legacy `.bg-*` rules use
+`!important` and can override a Vuetify component's themed foreground. Goal
+02 contains a narrowly scoped `.v-application` bridge for Vuetify buttons and
+snackbars. Its selectors should be rechecked whenever upstream theme CSS or
+Vuetify classes change. Calendar vendor selectors are scoped through the
+existing `MealPlanView` component so theme updates do not alter its events,
+slots or drag/drop behavior.

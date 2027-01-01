@@ -31,14 +31,11 @@ async function login(page) {
   await expect(page.getByRole('link', {name: 'Database', exact: true})).toBeVisible()
 }
 
-async function setTheme(page, label: 'Tandoor' | 'Tandoor Dark') {
+async function setTheme(page, label: 'Light' | 'Dark') {
   await page.goto('/settings/cosmetic')
-  const theme = page.getByLabel('Theme')
-  await theme.focus()
-  await theme.press('Enter')
-  await page.getByRole('option', {name: label, exact: true}).click()
+  await page.getByRole('radio', {name: label, exact: true}).check()
   await page.getByRole('button', {name: 'Save', exact: true}).first().click()
-  await expect(page.locator('#app .v-application')).toHaveClass(label === 'Tandoor' ? /v-theme--light/ : /v-theme--dark/)
+  await expect(page.locator('#app .v-application')).toHaveClass(label === 'Light' ? /v-theme--light/ : /v-theme--dark/)
 }
 
 async function capture(page, label: string, width: number, height: number, theme: string) {
@@ -55,8 +52,8 @@ async function capture(page, label: string, width: number, height: number, theme
 test('capture unchanged app screens at the approved baseline sizes', async ({page}) => {
   test.setTimeout(300_000)
   for (const mode of [
-    {label: 'light', setting: 'Tandoor'},
-    {label: 'dark', setting: 'Tandoor Dark'},
+    {label: 'light', setting: 'Light'},
+    {label: 'dark', setting: 'Dark'},
   ] as const) {
     await page.setViewportSize({width: 1280, height: 900})
     await login(page)
@@ -146,4 +143,20 @@ test('capture unchanged app screens at the approved baseline sizes', async ({pag
       await capture(page, 'authentication', viewport.width, viewport.height, mode.label)
     }
   }
+})
+
+test('capture System appearance and live operating-system changes', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 900})
+  await page.emulateMedia({colorScheme: 'light'})
+  await login(page)
+  await page.goto('/settings/cosmetic')
+  await page.getByRole('radio', {name: 'System', exact: true}).check()
+  await page.getByRole('button', {name: 'Save', exact: true}).first().click()
+  await expect(page.locator('#app .v-application')).toHaveClass(/v-theme--light/)
+  await expect(page.getByRole('radio', {name: 'System', exact: true})).toBeChecked()
+  await capture(page, 'settings-system-light', 1280, 900, 'system')
+
+  await page.emulateMedia({colorScheme: 'dark'})
+  await expect(page.locator('#app .v-application')).toHaveClass(/v-theme--dark/)
+  await capture(page, 'settings-system-dark', 1280, 900, 'system')
 })
