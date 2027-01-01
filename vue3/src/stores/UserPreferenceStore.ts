@@ -3,24 +3,57 @@ import {useStorage} from "@vueuse/core";
 import {ErrorMessageType, PreparedMessage, useMessageStore} from "@/stores/MessageStore";
 import {ApiApi, ServerSettings, Space, Unit, UserPreference, UserSpace} from "@/openapi";
 import {ShoppingGroupingOptions} from "@/types/Shopping";
-import {computed, ComputedRef, ref} from "vue";
+import {computed, ComputedRef, ref, watch} from "vue";
 import {DeviceSettings} from "@/types/settings";
 import {useTheme} from "vuetify";
 import {useRouter} from "vue-router";
 import {useRouteQuery} from "@vueuse/router";
+import {DEVICE_SETTINGS_KEY, readSystemPrefersDark, resolveAppearanceMode, resolveEffectiveAppearance} from "@/modern-ui/theme/appearance";
+import type {AppearanceMode} from "@/modern-ui/theme/tokens";
 
-const DEVICE_SETTINGS_KEY = 'TANDOOR_DEVICE_SETTINGS'
 const USER_PREFERENCE_KEY = 'TANDOOR_USER_PREFERENCE'
 const SERVER_SETTINGS_KEY = 'TANDOOR_SERVER_SETTINGS'
 const ACTIVE_SPACE_KEY = 'TANDOOR_ACTIVE_SPACE'
 const USER_SPACES_KEY = 'TANDOOR_USER_SPACES'
 const SPACES_KEY = 'TANDOOR_SPACES'
 
+const memoryDeviceStorage = new Map<string, string>()
+const resilientDeviceStorage: Storage = {
+    get length() {
+        try { return globalThis.localStorage.length } catch { return memoryDeviceStorage.size }
+    },
+    clear() {
+        memoryDeviceStorage.clear()
+        try { globalThis.localStorage.removeItem(DEVICE_SETTINGS_KEY) } catch { /* Device storage may be blocked. */ }
+    },
+    getItem(key: string) {
+        try {
+            const value = globalThis.localStorage.getItem(key)
+            if (value !== null) memoryDeviceStorage.set(key, value)
+            return value ?? memoryDeviceStorage.get(key) ?? null
+        } catch {
+            return memoryDeviceStorage.get(key) ?? null
+        }
+    },
+    key(index: number) {
+        try { return globalThis.localStorage.key(index) ?? Array.from(memoryDeviceStorage.keys())[index] ?? null }
+        catch { return Array.from(memoryDeviceStorage.keys())[index] ?? null }
+    },
+    removeItem(key: string) {
+        memoryDeviceStorage.delete(key)
+        try { globalThis.localStorage.removeItem(key) } catch { /* Device storage may be blocked. */ }
+    },
+    setItem(key: string, value: string) {
+        memoryDeviceStorage.set(key, value)
+        try { globalThis.localStorage.setItem(key, value) } catch { /* The in-memory copy still supports this session. */ }
+    },
+}
+
 export const useUserPreferenceStore = defineStore('user_preference_store', () => {
     /**
      * settings only saved on device to allow per device customization
      */
-    let deviceSettings = useStorage(DEVICE_SETTINGS_KEY, getDefaultDeviceSettings(), localStorage, {mergeDefaults: true})
+    let deviceSettings = useStorage(DEVICE_SETTINGS_KEY, getDefaultDeviceSettings(), resilientDeviceStorage, {mergeDefaults: true})
     /**
      * database user settings, cache in local storage in case application is started offline
      */
@@ -63,6 +96,49 @@ export const useUserPreferenceStore = defineStore('user_preference_store', () =>
 
     const theme = useTheme()
     const router = useRouter()
+    let appearanceVersion = 0
+    let userPreferenceSaveQueue: Promise<void> = Promise.resolve()
+    let appearanceMediaQuery: MediaQueryList | null = null
+    const appearanceMode = computed<AppearanceMode>(() => resolveAppearanceMode(
+        deviceSettings.value.appearance,
+        userSettings.value.theme,
+        document.documentElement.dataset.serverTheme,
+    ))
+
+    function enqueueUserPreferenceSave(preferences: UserPreference) {
+        const request = userPreferenceSaveQueue.then(() => {
+            const api = new ApiApi()
+            return api.apiUserPreferencePartialUpdate({user: preferences.user.id!, patchedUserPreference: preferences})
+        })
+        userPreferenceSaveQueue = request.then(() => undefined, () => undefined)
+        return request
+    }
+
+    function syncAppearanceListener(mode: AppearanceMode) {
+        if (mode === 'system') {
+            if (appearanceMediaQuery) return
+            try {
+                appearanceMediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+                if (appearanceMediaQuery.addEventListener) {
+                    appearanceMediaQuery.addEventListener('change', updateTheme)
+                } else {
+                    appearanceMediaQuery.addListener(updateTheme)
+                }
+            } catch {
+                appearanceMediaQuery = null
+            }
+            return
+        }
+
+        if (appearanceMediaQuery) {
+            if (appearanceMediaQuery.removeEventListener) {
+                appearanceMediaQuery.removeEventListener('change', updateTheme)
+            } else {
+                appearanceMediaQuery.removeListener(updateTheme)
+            }
+            appearanceMediaQuery = null
+        }
+    }
 
     /**
      * holds the active user space if there is one or null if not
@@ -82,10 +158,15 @@ export const useUserPreferenceStore = defineStore('user_preference_store', () =>
      */
     function loadUserSettings() {
         console.log('loading user settings from DB')
+        const requestAppearanceVersion = appearanceVersion
         let api = new ApiApi()
         return api.apiUserPreferenceList().then(r => {
             if (r.length == 1) {
-                userSettings.value = r[0]
+                if (requestAppearanceVersion === appearanceVersion) {
+                    userSettings.value = r[0]
+                } else {
+                    userSettings.value = {...r[0], theme: userSettings.value.theme}
+                }
                 isAuthenticated.value = true
                 updateTheme()
                 loadDefaultUnit()
@@ -125,17 +206,57 @@ export const useUserPreferenceStore = defineStore('user_preference_store', () =>
      * persist changes to user settings to DB
      */
     function updateUserSettings(silent: boolean = false) {
-        let api = new ApiApi()
-
-        return api.apiUserPreferencePartialUpdate({user: userSettings.value.user.id!, patchedUserPreference: userSettings.value}).then(r => {
-            userSettings.value = r
+        const requestAppearanceVersion = appearanceVersion
+        const preferences = {...userSettings.value}
+        return enqueueUserPreferenceSave(preferences).then(r => {
+            userSettings.value = requestAppearanceVersion === appearanceVersion
+                ? r
+                : {...r, theme: userSettings.value.theme}
             updateTheme()
             if (!silent) {
                 useMessageStore().addPreparedMessage(PreparedMessage.UPDATE_SUCCESS)
             }
+            return true
         }).catch(err => {
             useMessageStore().addError(ErrorMessageType.UPDATE_ERROR, err)
+            return false
         })
+    }
+
+    /** Save supported explicit themes on the server and keep System device-local. */
+    async function saveAppearance(mode: AppearanceMode): Promise<boolean> {
+        const requestAppearanceVersion = ++appearanceVersion
+        if (mode === 'system') {
+            deviceSettings.value = {...deviceSettings.value, appearance: 'system'}
+            updateTheme()
+            return true
+        }
+
+        if (!userSettings.value.user?.id) {
+            useMessageStore().addError(ErrorMessageType.UPDATE_ERROR, 'User preferences are not ready yet.')
+            return false
+        }
+
+        const preferences = {
+            ...userSettings.value,
+            theme: (mode === 'dark' ? 'TANDOOR_DARK' : 'TANDOOR') as UserPreference['theme'],
+        }
+
+        try {
+            const response = await enqueueUserPreferenceSave(preferences)
+            if (requestAppearanceVersion !== appearanceVersion) return false
+
+            userSettings.value = response
+            const {appearance: _appearance, ...otherDeviceSettings} = deviceSettings.value
+            deviceSettings.value = otherDeviceSettings
+            updateTheme()
+            useMessageStore().addPreparedMessage(PreparedMessage.UPDATE_SUCCESS)
+            return true
+        } catch (err) {
+            useMessageStore().addError(ErrorMessageType.UPDATE_ERROR, err)
+            updateTheme()
+            return false
+        }
     }
 
     /**
@@ -261,12 +382,15 @@ export const useUserPreferenceStore = defineStore('user_preference_store', () =>
      * applies user settings regarding themes/styling
      */
     function updateTheme() {
-        if (userSettings.value.theme == 'TANDOOR_DARK' && !isPrintMode.value) {
-            theme.change('dark')
-        } else {
-            theme.change('light')
-        }
+        const mode = appearanceMode.value
+        syncAppearanceListener(mode)
+        const effectiveAppearance = resolveEffectiveAppearance(mode, appearanceMediaQuery?.matches ?? readSystemPrefersDark(), isPrintMode.value)
+        theme.change(effectiveAppearance)
+        document.documentElement.dataset.appearance = effectiveAppearance
+        document.documentElement.style.colorScheme = effectiveAppearance
     }
+
+    watch([appearanceMode, isPrintMode], updateTheme, {flush: 'sync'})
 
     function init() {
         const promises = [] as Promise<any>[]
@@ -302,6 +426,8 @@ export const useUserPreferenceStore = defineStore('user_preference_store', () =>
         resetDeviceSettings,
         loadUserSpaces,
         updateTheme,
+        appearanceMode,
+        saveAppearance,
     }
 })
 
