@@ -122,3 +122,25 @@ establish WCAG 2.2 AA conformance. The machine-readable report is at
 `/tmp/recipes-goal02-browser-final3/accessibility-baseline.json`, and
 rendered color measurements are at
 `/tmp/recipes-goal02-browser-final3/appearance-contrast.json`.
+
+## Goal 03 branded shell comparison
+
+The Goal 03 Chromium/axe capture scanned 16 synthetic application states at
+1280 × 900: login, About/legal, home, library, recipe detail and editor, meal
+plan, shopping and settings; the authenticated states were captured in Light
+and Dark where applicable. Axe found 66 rule occurrences on 172 nodes across
+six rule IDs: `page-has-heading-one`, `aria-allowed-attr`,
+`aria-required-children`, `button-name`, `aria-progressbar-name` and `label`.
+It found zero `color-contrast` nodes. The shared card-subtitle opacity change
+made the remaining light-theme recipe-detail and editor subtitles readable;
+the About/legal surface also had no contrast finding. This is a scoped
+automated sample, not a complete audit or a WCAG conformance claim.
+
+The artifact is `/tmp/recipes-goal03-final2-browser-artifacts/accessibility-baseline.json`.
+The 80 visual screenshots from the same run are under
+`/tmp/recipes-goal03-final2-browser-artifacts/screenshots/`. Remaining axe
+findings are inherited ARIA role/attribute structure, unnamed controls,
+missing level-one headings, progress indicators without names and missing
+form labels. Pocket ID/OIDC and a production plugin deployment were not part
+of this disposable fixture. Manual keyboard, screen-reader, zoom, touch,
+locale and custom-space-CSS review remains necessary.

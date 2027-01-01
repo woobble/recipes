@@ -35,7 +35,25 @@ LD_LIBRARY_PATH=/tmp/goal02-browser-deps/rootfs/usr/lib/x86_64-linux-gnu \
   npm --prefix tests/browser run build:brand-assets
 ```
 
-The [branding overview](assets/goal-03-branding/branding-overview.png) shows the light, dark, monochrome, and wordmark variants. The illustration was created for this fork as hand-authored SVG paths from an assistant-generated visual exploration. It uses no external image source or third-party logo artwork. These assets are part of the modified distribution and are included with the repository licensing and notices; that statement is not legal advice or a trademark clearance.
+The [branding overview](assets/goal-03-branding/branding-overview.png) shows the light, dark, monochrome, and wordmark variants. The final SVG source was hand-authored for this fork with an assistant-generated visual exploration as reference. No upstream or third-party artwork was copied or traced, and no externally sourced image is bundled. No separate asset license file is added; the assets remain within this repository's distribution and its existing notices. That treatment is not legal advice or trademark clearance.
+
+SHA-256 checksums for the tracked canonical artwork and generated icons:
+
+| File | SHA-256 |
+| --- | --- |
+| `tandoor-icon-128.png` | `067dcfbdc56028d632d57142aa42c95e5816e321a763f312546584204d8fee7d` |
+| `tandoor-icon-144.png` | `d70fadd557fd46aa20206b583844d6633246fec907250ab49832cec5634a17bb` |
+| `tandoor-icon-180.png` | `30af97d4031fdc055eb1456b5f72e8cc6d55d22cd0d5f48fd609f2a01bf96696` |
+| `tandoor-icon-192.png` | `9ab3c2cef347e6fcb9f0f49763b9c1dabb1e52b28257fa9f65418587609173b0` |
+| `tandoor-icon-32.png` | `6d7f6fe9348985710fb1107124e73a113fc5178b28ab8e40226c3f4ad0c96667` |
+| `tandoor-icon-512.png` | `12d8a777dee478d35918b2cc71747dfa5f1d3a7456979625416dfa7c372e85ad` |
+| `tandoor-icon-maskable-512.png` | `c4eb6758dfede10d5b56dad62ddf9e692fcba3e8abcfdf009c6db97b45a6701c` |
+| `tandoor-mark-dark.svg` | `0c9cf2efb224a8a1bd3d9c58762e4ee344f636ed8e6b5cac8657e285fb99d791` |
+| `tandoor-mark-light.svg` | `07d86b9ff3c3f580c865635eb5e0b9516a134780c332d35ee05d57dd1cb30d98` |
+| `tandoor-mark-maskable.svg` | `b7f37d5bf85f8b8e0c501a61539ef532f979c14a01bebfb5d36f251457d4d0c0` |
+| `tandoor-mark-mono.svg` | `e07b0dd8341446cef758dd37ae5820f2671d2368bb966e0330b0ef3a9f6407d6` |
+| `tandoor-wordmark-dark.svg` | `5dfa081216de640c85e4006484b4d5cad23141b85ff7bfe6e9c892e5d76cd30e` |
+| `tandoor-wordmark-light.svg` | `d5472894e0bf9d500d9952a6c4d530207c92efe10e2d9efd202495a08d4a1dca` |
 
 ## Build provenance
 
