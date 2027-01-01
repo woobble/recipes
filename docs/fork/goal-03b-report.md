@@ -6,7 +6,10 @@ This report records the approved correction on
 `fix/goal-03b-logo-correction`, based on `dev/modern-ui` at
 `b8284631f3f7d3e0f368f77aa2b9d13d4d54c51b`. The application owner approved
 the rendered replacement in this conversation. The approved artwork is now
-the current branding overview. Protected PR integration and CI are pending.
+the current branding overview. Integration is through PR #36 targeting
+`dev/modern-ui`; branch protection continues to require `application`,
+`docker`, and `workflow-validation` on the current PR head. The PR's exact-head
+check results are the current record of required CI.
 
 `main` remains at `c67abc92375e462d31b901f45df1be21604897cb`. No upstream refs,
 production image tags, preview deployments, application behavior, or PWA
@@ -62,7 +65,22 @@ overview and the previous Goal 03 sheet remains historical.
 | Workflow actionlint | Passed using `rhysd/actionlint:1.7.12` in Docker |
 | Workflow/config YAML validation | Passed locally for Dependabot, MkDocs, preview Compose, Docker Compose and Kubernetes YAML |
 | Accessibility scan | Two standalone runs passed; both had zero color-contrast nodes. Findings varied across runs, as detailed below |
-| Required GitHub checks | Pending protected PR CI |
+| Required GitHub checks | Protected PR #36 requires `application`, `docker`, and `workflow-validation` on its current head; see PR #36 for exact run results |
+
+## Signed commit provenance
+
+The artwork, test, and branding-overview commits use the repository-configured
+author and committer identity `Felix Sternberg <felix@sternberg.cx>` and the
+configured ED25519 SSH signing key
+(`SHA256:tj9fU5dBQw8R2YwIH0rGmyqmppaKGvHT5Wzs7ebNck8`). Each was checked with
+`git verify-commit`. This report is also committed using that configuration;
+the complete commit list is available in PR #36.
+
+| Scope | Commit |
+| --- | --- |
+| Canonical art and generator | `42b15b89c64759bec7479ff31f0df56082d0a769` |
+| Browser regression checks | `16c0a8b3290386cf82397e6a434b64e7cc9be602` |
+| Branding docs and overview | `5e2d5d6e210016a97ff9b41cb35a1d77e0c1f35a` |
 
 The accessibility scan evaluates 16 fixture states at 1280 × 900. The two
 current standalone runs reported respectively 73 occurrences on 189 nodes
@@ -106,7 +124,7 @@ limitations documented in the existing branding and license documents.
 ## Integration state
 
 The visual approval gate is satisfied. The full local browser suite passes.
-Remaining work is to make and verify signed commits, push the branch, create
-the draft PR, confirm checks apply to its exact head, mark it ready when
-checks pass, and merge through protected integration. `main` remains
-unchanged; no production image or preview deployment has been published.
+PR #36 is the protected integration path. `main` remains unchanged. No
+production image was published and no preview host was deployed. The existing
+P01 workflow may publish its non-production preview image after a successful
+push to `dev/modern-ui`; that workflow does not deploy the preview host.
