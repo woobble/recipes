@@ -7,11 +7,16 @@ application. It does not redesign pages, navigation or application behavior.
 No backend schema, generated API client, frontend dependency manifest or
 lockfile changed. No production image was published.
 
-The verified starting development baseline was `dev/modern-ui` at
+The reported starting development baseline was `dev/modern-ui` at
 `bb08e4a738ccd18dc3597b39984752ab5b8283a8`; `main` remained at
-`c67abc92375e462d31b901f45df1be21604897cb`. Work is on the requested
-temporary branch `feature/goal-02-design-system`. The approved specification
-remains byte-for-byte unchanged at SHA-256
+`c67abc92375e462d31b901f45df1be21604897cb`. While Goal 02 was being
+validated, protected PR #27 advanced `dev/modern-ui` to
+`64ac577d24764d24736fdd037a17f669b16eeb38` with preview-deployment files
+and a Fork CI workflow adjustment. The Goal 02 branch incorporated that
+exact current target head through a signed merge commit before push. The
+requested temporary branch is `feature/goal-02-design-system`; its PR diff
+therefore contains only Goal 02 changes. The approved specification remains
+byte-for-byte unchanged at SHA-256
 `1af292abc6ba4012a11ce23b66fc87dea838315712f22c8de56a1777bd7e5bb3`.
 
 ## Architecture and implementation decisions
