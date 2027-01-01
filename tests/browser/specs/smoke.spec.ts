@@ -51,6 +51,16 @@ test('open a recipe, adjust servings, and open the editor', async ({page}) => {
   expect((await saveResponse).ok()).toBe(true)
   await page.goto(`/recipe/${recipeUrl.pathname.split('/').at(-1)}`)
   await expect(page.getByRole('heading', {name: 'Garden Noodle Bowl Baseline Edit', exact: true})).toBeVisible()
+
+  // Keep the shared synthetic fixture deterministic for the later visual captures.
+  await page.goto(`/edit/recipe/${recipeUrl.pathname.split('/').at(-1)}`)
+  await recipeName.fill('Garden Noodle Bowl')
+  const restoreResponse = page.waitForResponse(response =>
+    ['PATCH', 'PUT'].includes(response.request().method()) && /\/api\/recipe\/\d+\/?/.test(response.url()))
+  await page.getByRole('button', {name: 'Save', exact: true}).click()
+  expect((await restoreResponse).ok()).toBe(true)
+  await page.goto(`/recipe/${recipeUrl.pathname.split('/').at(-1)}`)
+  await expect(page.getByRole('heading', {name: 'Garden Noodle Bowl', exact: true})).toBeVisible()
 })
 
 test('open meal planner, shopping, cookbook, pantry, and appearance settings', async ({page}) => {
