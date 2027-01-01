@@ -83,11 +83,19 @@ review. A fetch attempt through the P01 worktree was blocked because its Git
 index/ref metadata lives under the Goal 02 checkout; no Goal 02 files or refs
 were changed.
 
-The required PR results, post-merge publishing run, actual image digest,
-registry metadata, two-architecture pull, running-app checks, Caddy/OIDC
-smoke checks, and production-isolation checks are pending. Full app and host
-validation needs the confirmed preview host and a disposable Pocket ID client.
-Synthetic validation must happen before any owner-approved real data refresh.
+PR [#27](https://github.com/woobble/recipes/pull/27) is open and clean against
+`dev/modern-ui`; it has not been merged. On the initial signed P01 head
+`3da450963a8bbbbe2da577f1abdbdeb26cc92d56`, all required checks passed in both
+the feature-branch push run [53168962329](https://github.com/woobble/recipes/actions/runs/53168962329)
+and PR run [53168996970](https://github.com/woobble/recipes/actions/runs/53168996970):
+`application`, `docker`, and `workflow-validation`. The report-only follow-up
+commit is being checked separately.
+
+The post-merge publishing run, actual image digest, registry metadata,
+two-architecture pull, running-app checks, Caddy/OIDC smoke checks, and
+production-isolation checks remain pending. Full app and host validation needs
+the confirmed preview host and a disposable Pocket ID client. Synthetic
+validation must happen before any owner-approved real data refresh.
 
 Local validation passed: actionlint 1.7.12 accepted both fork CI and the new
 publisher workflow; PyYAML parsed the workflow and Compose files; Docker
@@ -115,8 +123,7 @@ content; access to any copied content still requires explicit owner approval.
 
 ## Remaining work
 
-1. Run local workflow/Compose validation and the required CI checks on the
-   protected PR.
+1. Capture the required checks for the report-only PR update before review.
 2. Review the latest `dev/modern-ui` commit history before submitting and
    again before integration; resolve only P01-scope conflicts.
 3. After protected integration, capture the successful image digest and
