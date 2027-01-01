@@ -1,0 +1,112 @@
+# Goal 03b: Correct the Tandoor Modern Logo
+
+## State
+
+This report records the approved correction on
+`fix/goal-03b-logo-correction`, based on `dev/modern-ui` at
+`b8284631f3f7d3e0f368f77aa2b9d13d4d54c51b`. The application owner approved
+the rendered replacement in this conversation. The approved artwork is now
+the current branding overview. Protected PR integration and CI are pending.
+
+`main` remains at `c67abc92375e462d31b901f45df1be21604897cb`. No upstream refs,
+production image tags, preview deployments, application behavior, or PWA
+identity were changed. The approved Goal 01 design specification is unchanged
+and still hashes to
+`1af292abc6ba4012a11ce23b66fc87dea838315712f22c8de56a1777bd7e5bb3`.
+
+## Artwork correction
+
+The Goal 03 mark combined a recipe document with a cooking pot. The page
+geometry crossed the vessel and lid, creating a visibly merged shape. This
+correction removes the page entirely and uses a simple centered vessel with
+handles, a separate lid, and a centered knob. Sage and dark variants use the
+existing approved palette. The lowercase Inter wordmark remains unchanged in
+identity and typography.
+
+`cookbook/static/assets/modern-ui/tandoor-mark-source.svg` is the canonical,
+uncolored geometry source. `tests/browser/generate-brand-assets.mjs` derives
+the light, dark, monochrome, wordmark and maskable SVGs plus existing PNG
+sizes from those two source paths. There is no separately drawn variant
+geometry. The approved review sheet is
+`docs/fork/ui/assets/goal-03-branding/branding-overview.png`. The old Goal 03
+review is retained as `branding-overview-goal03-original.png` in that
+directory.
+
+The approved artwork was rendered with the browser-based generator and visually
+inspected at 16, 24, 32, 48, 128 and 512 px, on white, dark and existing gold
+navigation backgrounds, and as standalone light, dark, monochrome and
+maskable artwork. Raster files have their declared dimensions; regular icons
+have transparent corners and the maskable PWA icon has an opaque background.
+The browser test checks identical path data in every generated SVG, Inter
+wordmark markup, favicon link paths, PWA manifest paths, raster dimensions,
+and the maskable icon's pixel bounds against its 80% safe area.
+
+## Preserved behavior
+
+This is a static-art and test/documentation change. It does not change the app
+name or fork designation, theme tokens, custom user/space logos, `Show Logo`
+preference, navigation colors or structure, appearance preferences, About
+information, revision metadata, authentication, API behavior, manifest
+identity, or service-worker contract. The approved sheet is the current
+overview and the previous Goal 03 sheet remains historical.
+
+## Validation evidence
+
+| Check | Result |
+| --- | --- |
+| Brand asset generation | Passed with `npm --prefix tests/browser run build:brand-assets` |
+| Browser regression suite | 26 passed in 3.6 minutes, including the 23 existing tests and three branding additions; asset tests verified manifest/favicon paths and maskable safe area |
+| Django system check | Passed, no issues reported |
+| Existing manifest view test | Passed, 1 test |
+| Local Docker image build | Passed with a local-only candidate tag; no image was pushed |
+| Workflow actionlint | Passed using `rhysd/actionlint:1.7.12` in Docker |
+| Workflow/config YAML validation | Passed locally for Dependabot, MkDocs, preview Compose, Docker Compose and Kubernetes YAML |
+| Accessibility scan | Two standalone runs passed; both had zero color-contrast nodes. Findings varied across runs, as detailed below |
+| Required GitHub checks | Pending protected PR CI |
+
+The accessibility scan evaluates 16 fixture states at 1280 × 900. The two
+current standalone runs reported respectively 73 occurrences on 189 nodes
+and 71 occurrences on 178 nodes. Both reported zero `color-contrast` nodes.
+The saved Goal 03 run reported 68 occurrences on 174 nodes. The current runs
+show fixture timing variation in ARIA/name/label findings, including an
+`aria-command-name` rule not in the saved run. This correction changes static
+art and test code only; it does not change application DOM, CSS or behavior.
+The counts are recorded as a variable inherited fixture baseline rather than
+claimed as a clean accessibility result.
+
+The full suite also built the production frontend and generated screenshots;
+artifacts are stored outside Git under
+`/tmp/recipes-goal03b-browser-final2/` and
+`/tmp/recipes-goal03b-accessibility/`. The reproducible capture command is:
+
+```sh
+PATH=/tmp/node-v22.22.2-linux-x64/bin:$PATH \
+LD_LIBRARY_PATH=/tmp/goal02-browser-deps/rootfs/usr/lib/x86_64-linux-gnu \
+PYTHON=/tmp/goal02-browser-env/bin/python \
+UI_ARTIFACT_DIR=/tmp/recipes-goal03b-browser-final2 \
+npm --prefix tests/browser test
+```
+
+The local candidate Docker build was tagged `tandoor-goal03b-candidate:local`
+and was not published. Its build used the working-tree assets. The base
+revision emitted by `version.py` was the starting SHA because the correction
+had not yet been committed at image-build time. This local build is not a
+preview or release artifact.
+
+## Provenance and legal notes
+
+The two geometric SVG paths were drawn for this fork and are not copied,
+traced or derived from the upstream Tandoor logo or third-party artwork. The
+wordmark uses the repository's existing Inter font. Asset SHA-256 values and
+the generation command are recorded in [branding.md](ui/branding.md).
+The original design specification is preserved. The owner's requested
+working identity remains subject to the trademark and public-distribution
+limitations documented in the existing branding and license documents.
+
+## Integration state
+
+The visual approval gate is satisfied. The full local browser suite passes.
+Remaining work is to make and verify signed commits, push the branch, create
+the draft PR, confirm checks apply to its exact head, mark it ready when
+checks pass, and merge through protected integration. `main` remains
+unchanged; no production image or preview deployment has been published.
