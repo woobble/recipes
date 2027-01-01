@@ -1,5 +1,10 @@
 # Performance baseline
 
+The approved specification requires equivalent datasets, device profiles and
+build configuration for comparisons, and prohibits claiming an improvement
+without measurement. The observations below are the recorded comparison
+baseline only; they do not imply a performance target or expected gain.
+
 ## Controlled build measurement
 
 The production frontend build completed successfully on the audited tree.

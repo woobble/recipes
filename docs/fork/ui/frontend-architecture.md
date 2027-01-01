@@ -107,19 +107,54 @@ shared components are recorded in the machine-readable component inventory.
 Existing duplication and design-specific component changes are not refactored
 in this audit.
 
-## Architecture decision status
+## Approved design contract
 
-The user requires retaining Vue 3, Vuetify 3, TypeScript, the current stores
-and router, generated API clients and Django. Those constraints fit the
-current application structure and avoid a second runtime or duplicated
-business logic.
+The authoritative reference is `docs/fork/ui/design-specification.md`, an
+unchanged copy of the supplied v1.0 file (SHA-256
+`1af292abc6ba4012a11ce23b66fc87dea838315712f22c8de56a1777bd7e5bb3`). It
+selects the Modern Culinary/Clean & Neutral direction, Inter, sage accents,
+Light/Dark/System themes, balanced density, responsive sidebar and bottom
+navigation, discovery-first home, three library presentations, a split
+recipe view and a complete redesign with upstream functional parity.
 
-Whether to create `vue3/src/modern-ui/` and which subdirectories it should
-contain is not finalized. The approved visual specification is an input to
-that decision and is not yet available in the workspace. The audit therefore
-does not select a token set, create a second layout, or prescribe visual
-component boundaries. Any eventual module must remain imported by this same
-Vue app and route/plugin system.
+The product name and final logo artwork remain unselected. The future logo
+must be original and distinct from Tandoor's artwork; the UI must identify
+Tandoor as upstream without implying endorsement. The spec also forbids a
+new recommendation engine, separate cooking mode, replacement data/auth
+systems, removed upstream workflows, commercial distribution and paid
+hosting.
+
+## Architecture decisions
+
+| Decision | Alternatives considered | Recommendation and benefits | Costs, compatibility and maintenance |
+|---|---|---|---|
+| Runtime and domain | Replace Vuetify, add React, fork a second SPA, or keep the current stack | Keep Vue 3, Vuetify 3, TypeScript, Pinia, Vue Router, Vue I18n, generated clients and Django. Existing routes, domain stores and APIs remain the single application contract. | Some Vuetify primitives may need scoped presentation adaptation. Upstream updates remain directly reviewable; no second runtime or duplicate domain maintenance is added. |
+| Presentation isolation | Scatter fork styles through upstream files, or place presentation code in a fork-owned module | Use `vue3/src/modern-ui/{theme,styles,components,layouts,composables,assets}` as a small presentation-only home. Import it from the existing app and shell. Do not move upstream pages or domain files. | The directory is a boundary, not a framework. Shell and shared component seams still overlap upstream and need sync review. Keep it small so import wiring and theme contracts do not become another layer to maintain. |
+| Theme and tokens | Blanket CSS overrides, per-page colors, or Vuetify theme definitions plus semantic CSS tokens | Put the approved light/dark palette in Vuetify theme definitions, add semantic CSS tokens only where Vuetify has no suitable slot, then use component defaults and scoped shared styles. Preserve status/action aliases. | Vuetify config and template theme setup are upstream-sensitive. Validate all actual states and foreground/background pairs. Avoid global `!important` and mechanical color replacement. |
+| Shared presentation | Copy full upstream pages or duplicate card/recipe logic | Modernize shared `RecipeCard`, `RecipeImage`, `RecipeView`, shell and form primitives first; adapt page templates only where their layout must change. | Shared changes affect many routes and can increase conflicts. Keep props, events, slots, stores, APIs, permission conditions, print and plugin hooks intact; compare consumers and upstream diffs. |
+| Navigation | Hard-code a new navigation list or replace route registration | Retain named routes, current navigation providers, guards/redirects and dynamic plugin contributions. Change presentation around those providers. | The mobile primary bar grows from three current direct tabs to the four spec destinations. Existing overflow/plugin entries and administrative routes need a deliberate grouping and route-inventory review. |
+| Client/server preferences | Add a backend enum/migration for System or overload an upstream value | Keep server Light/Dark values and use existing device settings for a System selection; resolve the effective theme in the client and provide an early template-compatible initialization path. | System is device-local unless upstream adds a supported server value. Legacy Django pages and first-paint styling need parity tests. Do not send an unsupported enum or add a migration. |
+
+The module split isolates presentation without duplicating stores or route
+definitions. `layouts/` may contain shell presentation pieces only; pages
+remain at their upstream paths. `composables/` must not own business rules.
+The `assets/` area can hold Inter only after the actual font files, provenance
+and license notice are reviewed. Keep the existing Font Awesome/Vuetify icon
+system; the specification explicitly avoids a competing icon framework.
+
+The library has a concrete compatibility gap: `DeviceSettings.search_viewMode`
+currently accepts only `grid` and `table`, while the approved library needs
+comfortable grid, compact grid and list. Map existing `grid` to comfortable
+and `table` to list when reading cached settings; add compact as a device
+presentation preference. Keep all modes on the same search results, filters,
+permissions and API calls. Do not rename or change server models. This is a
+local-settings compatibility adaptation and needs reload/migration tests.
+
+The approved specification describes an original icon and wordmark but later
+states that the final artwork and product name are intentionally unresolved.
+Treat originality, attribution and separation from Tandoor artwork as fixed
+requirements; leave name selection and final assets open for a later explicit
+decision. Existing per-space names and logos remain user-controlled.
 
 ## Baseline risks
 

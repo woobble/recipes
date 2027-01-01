@@ -1,5 +1,23 @@
 # Accessibility baseline
 
+## Approved acceptance target
+
+The v1.0 specification sets WCAG 2.2 AA as the design target, without claiming
+conformance before testing. It requires normal-text contrast of at least
+4.5:1, large-text contrast of at least 3:1, and required meaningful control
+indicators of at least 3:1 against adjacent surfaces. It also calls for
+keyboard traversal and visible focus, semantic headings, accessible names,
+dialog focus management, live announcements where appropriate, color-neutral
+status/error communication, zoom and text resizing, reduced motion,
+touch usability, localization/RTL preservation and no hover-only or
+drag-only actions.
+
+The baseline findings below already include serious contrast failures. The
+future implementation must address the failures in its scoped UI work and
+measure actual rendered states; changing token values alone will not satisfy
+the target. This audit leaves the existing UI unchanged and makes no
+conformance claim.
+
 ## Scope and method
 
 The unchanged frontend was scanned with Playwright Chromium and
@@ -67,6 +85,9 @@ The automated baseline does not provide complete coverage for:
 - Horizontal overflow on long recipe titles, translated strings, tables and
   calendar views.
 - Reduced motion and animation behavior.
+- Required 4.5:1/3:1 contrast pairs and the separate 3:1 non-text indicator
+  target across default, hover, pressed, selected, disabled, focus and custom
+  space-theme states.
 
 Use the same fixture, browser version, viewport and theme for later
 comparisons. Fix findings in scoped implementation work and record new

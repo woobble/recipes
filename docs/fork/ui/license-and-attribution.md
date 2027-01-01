@@ -11,25 +11,30 @@ copyright and warranty notices, third-party notices and applicable Commons
 Clause text intact. UI work must not remove them from source or distribution
 packages.
 
-The AGPL interactive-interface notice requirement is a design integration
-point: provide a convenient, prominent place for copyright, no-warranty,
-license and license-copy information. The audited Vue shell and server
-templates did not show an obvious dedicated legal/about entry in the reviewed
-paths. A final location and exact wording need review against the approved
-design specification and legal advice; do not add a blanket legal claim in
-this audit.
+The approved v1.0 specification requires accessible legal information in the
+running application: copyright, disclaimer, applicable license, fork status,
+source revision/link and upstream attribution. The audited Vue shell and
+server templates did not show an obvious dedicated legal/about entry. Add a
+prominent item through the existing user/help or secondary navigation and a
+reachable page/dialog; retain all applicable Django-owned legal surfaces.
+Have qualified counsel review the final notice text and applicable license
+interpretation.
 
 ## Independent distribution and corresponding source
 
-The eventual distribution should identify itself as an unofficial modified
-Tandoor Recipes fork, attribute the upstream project, state that it was
-modified and expose the exact source revision of the running deployment.
-Current Git history and immutable upstream release tags support revision
-traceability, and the release process should publish the matching source
-archive or source repository commit with every distributed image. The
-audited runtime template does not currently expose the fork revision or a
-corresponding-source link. Add that integration only after selecting the
-product/branding and deployment URL; no name or logo is selected here.
+The distribution must identify itself as an unofficial modified Tandoor
+Recipes fork, attribute the upstream project, state that it was modified and
+expose the exact source revision of the running deployment. Current Git
+history and immutable upstream release tags support revision traceability.
+Each distributed build must provide the complete corresponding source,
+including build scripts and the source needed to generate/install/run covered
+software as required by the license. The audited runtime template does not
+currently expose the fork revision or corresponding-source link. Add a
+prominent, no-charge link in the running UI for the exact revision, not the
+moving default branch. For Docker/OCI distribution, provide equivalent
+no-charge source access from the distribution location and record the exact
+tag/commit per image. No production image is being distributed or published
+as part of Goal 01.
 
 The fork's Goal 00 foundation documentation records that no commercial
 distribution or paid hosting is introduced. This UI baseline does not change
@@ -49,24 +54,35 @@ package metadata contains the remaining direct and transitive package license
 information. No consolidated third-party notice document was found in the
 tracked root.
 
-The approved specification calls for Inter, but the audit does not select or
-download a font source. Before bundling Inter, verify the exact font files,
-their license, provenance, redistribution terms and required notices. The
-same review applies to any original logo artwork, recipe photography,
-illustrations and icon additions. Do not copy images from mockups or external
-sites without verified rights. Do not invent a brand name or logo.
+The approved specification selects Inter, locally bundled with applicable
+license notices and a system sans-serif fallback. Before bundling, verify the
+exact font files, provenance, redistribution terms and required notices. The
+specification also requires original minimalist icon/wordmark artwork,
+distinct from Tandoor's logo, but leaves final artwork and product name
+unselected. Do not invent them. Check the final name/icon for trademark
+conflicts before public branding; no explicit usage policy or permission was
+established in the earlier review. Use the existing Font Awesome/Vuetify icon
+system initially, without adding a competing icon framework. Recipe photos
+must come from authorized recipe data; use an original neutral placeholder
+when a recipe has no image. Do not distribute mockup photography or external
+imagery without verified rights.
 
 ## Integration checklist for later UI work
 
-- Preserve root `LICENSE.md`, Commons Clause, attribution, copyright,
-  warranty and third-party license files in source distributions.
-- Add the appropriate legal/about navigation entry and link to the exact
-  license copy after the approved design is available.
-- Identify the unofficial fork and upstream attribution without implying
-  official endorsement.
-- Record modification and revision details in the release and runtime UI.
-- Provide corresponding source for the exact distributed image/build and
-  verify the link remains reachable for that revision.
-- Audit fonts, icons, images and logo assets before bundling or distributing.
-- Obtain legal review for unresolved license wording and the intended
-  deployment model before commercial or paid-hosting activity.
+- Preserve the complete `LICENSE.md`, Commons Clause, copyright, warranty,
+  attribution and existing third-party notices in source/distribution
+  packages; prominently mark modified versions and relevant dates.
+- Add accessible legal/about information in the app, with applicable license,
+  disclaimers, unofficial status, upstream attribution and exact source
+  revision/link.
+- Provide corresponding source with the covered build and no-charge access
+  from the distribution location for any image; verify it resolves to the
+  exact revision.
+- Audit Inter, icons, original logo artwork, photos and other assets before
+  bundling them and include required provenance/license notices.
+- Keep this as personal self-hosting/free publication. Do not sell the
+  software or provide paid hosting deriving entirely or substantially from
+  Tandoor functionality without separate authorization and legal review.
+- Obtain legal review for the AGPLv3/Commons Clause interaction, final notice
+  text and any proposed trademark use. Do not rely on ambiguity to remove the
+  Commons Clause.

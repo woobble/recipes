@@ -1,5 +1,11 @@
 # Browser regression testing
 
+This is the unchanged-app baseline to compare against the approved v1.0
+reference in [design-specification.md](design-specification.md). The current
+captures record upstream Tandoor's existing Tandoor/Tandoor Dark themes; they
+are comparison artifacts, not screenshots of the approved sage palette or
+redesigned layouts.
+
 ## Test harness
 
 The upstream frontend had no browser test runner or frontend test script.
@@ -69,6 +75,10 @@ captures home, library, detail, editor, meal plan, shopping, settings and
 authentication at 390 × 844, 768 × 1024, 1280 × 900 and 1920 × 1080 in each
 existing theme. It also captures loading, zero-results, not-found, no-groups
 and offline states at 1280 × 900 in both themes, for 74 screenshots total.
+Future captures must keep the same fixture/viewport settings while adding
+checks for the spec's System mode, four-destination phone navigation, three
+library modes, long translated content, mobile planner actions and expanded
+accessibility states.
 Screenshots and raw metric JSON stay under `/tmp`; do not commit generated
 artifacts.
 

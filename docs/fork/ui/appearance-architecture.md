@@ -45,29 +45,105 @@ Vuetify theme use separate sources and can momentarily disagree. No explicit
 `color-scheme` declaration or operating-system preference listener was found
 in the audited Vue/template source.
 
-## Compatibility choices to evaluate
+## Approved appearance target
 
-`System` is absent from the upstream preference enum. A database migration or
-an upstream API schema change would widen the fork's maintenance and sync
-surface. Existing device preferences already use local storage, so a
-frontend-only appearance value is a plausible isolated option; it would be
-per device and must not be sent as an unsupported `UserPreference.theme` API
-value. The final choice must consider the approved specification and whether
-the expected preference is device-local or follows the user between devices.
+The v1.0 specification selects Light, Dark and System, with System as the
+default. System follows `prefers-color-scheme` and responds to OS changes.
+Both themes use the approved semantic palette and Inter, with a 4 px-based
+spacing scale, 12 px default card radius, 8 px fields/buttons, 16 px dialogs,
+flat cards, restrained temporary elevation and reduced-motion behavior.
+The specification and exact values are preserved in
+[design-specification.md](design-specification.md).
 
-Other alternatives have different costs:
+### Vuetify and CSS token mapping
 
-| Option | Benefit | Cost and compatibility risk |
+| Approved token | Light / Dark | Recommended integration |
 |---|---|---|
-| Add `System` to Django `UserPreference.theme` | Server-backed selection follows a user across devices | Requires schema, serializer and generated client changes that upstream does not have; likely repeated merge work |
-| Store an appearance mode in existing device settings | No backend migration; uses the existing local-storage channel | Per-browser/device; must be kept separate from upstream theme enum values |
-| Derive theme from OS without persisted mode | Small implementation | Cannot represent an explicit user choice of Light or Dark and does not satisfy a three-mode selector |
+| `background` | `#F7F8F5` / `#141715` | Vuetify `background` |
+| `surface` | `#FFFFFF` / `#1D221E` | Vuetify `surface` |
+| `surface-secondary` | `#EDF0EB` / `#272E29` | Scoped `--modern-surface-secondary` token; use only for secondary surfaces |
+| `primary` | `#41694E` / `#A4CDA9` | Vuetify `primary`; retain existing semantic aliases and action roles |
+| `on-primary` | `#FFFFFF` / `#19291B` | Vuetify `on-primary`; test every filled/button state |
+| `primary-container` | `#E5EEE4` / `#2A3D2E` | Vuetify `primary-container` for selected/tonal surfaces |
+| `on-primary-container` | `#41694E` / `#A4CDA9` | Vuetify `on-primary-container` |
+| `text-primary` | `#222B24` / `#F1F4F1` | `on-background` and `on-surface` aliases |
+| `text-secondary` | `#606D63` / `#ABB6AC` | Scoped `--modern-text-secondary` or `on-surface-variant` after contrast validation |
+| `border-subtle` | `#E0E6DF` / `#343D36` | `--modern-border-subtle`; decorative only |
+| `border-control` | `#78867B` / `#7D8B80` | `--modern-border-control`; identify necessary control outlines |
+| `focus-ring` | `#41694E` / `#A4CDA9` | `--modern-focus-ring`; retain clear keyboard focus |
 
-No option is selected in this audit because the approved source document was
-not available. The final plan should be to keep Vuetify themes as the rendering
-mechanism, use semantic tokens rather than broad CSS overrides, and review the
-server-rendered template and legacy pages alongside the Vue app. Concrete
-token names and mappings remain pending the spec.
+Keep Vuetify/Tandoor `success`, `info`, `warning`, `error`, `save`, `create`,
+`edit`, `delete` and `cancel` semantics distinct from branding. The
+specification gives candidate semantic text colors for normal surfaces:
+
+| Existing role | Light text color | Dark text color |
+|---|---:|---:|
+| `success` | `#27613B` | `#9DD5A7` |
+| `info` | `#245C9C` | `#A9CCF6` |
+| `warning` | `#85540A` | `#F5CA79` |
+| `error` | `#A52D2D` | `#FFB4AB` |
+
+Map those to the existing roles and test text, filled, hover, pressed,
+disabled and focus combinations. Do not recolor every existing alias to sage.
+Decorative borders must not be the only indication of a control or status.
+
+A token-pair preflight against the specification's listed base colors gives
+13.69:1 for light primary text/background, 5.10:1 for light secondary text,
+6.26:1 for white on light primary, 5.27:1 for light primary-container text,
+16.29:1 for dark primary text/background, 8.61:1 for dark secondary text,
+8.65:1 for dark on-primary and 6.58:1 for dark primary-container text. These
+are simple color-pair calculations, not a rendered-state accessibility audit;
+status fills, photos, disabled/focus states, custom space themes and control
+boundaries still require browser measurement.
+
+Typography and geometry should be represented as semantic tokens and
+component defaults, not page-by-page values: Inter with a system sans-serif
+fallback; body 14–16 px, reading text 16 px, instructions 16–18 px; headings
+28–32 px / 20–24 px; line-height about 1.5; spacing 4–64 px; card, control and
+dialog radii 12/8/16 px. The approved 44 × 44 px frequent-action target,
+4:3 card imagery and 150–250 ms motion are targets to validate in the browser.
+
+## Preference storage and startup recommendation
+
+Keep the upstream `UserPreference.theme` enum limited to supported Light and
+Dark values. Use the existing `DeviceSettings` local-storage record for a
+System mode; never send `System` to the generated API client. When a user
+selects Light or Dark, continue saving the corresponding existing server
+preference and clear any device-local System override. This uses the current
+settings paths without a migration and keeps legacy/server surfaces aware of
+explicit Light/Dark choices.
+
+When System is active, resolve the effective Vuetify theme from
+`window.matchMedia('(prefers-color-scheme: dark)')`, subscribe to changes only
+while System is selected, and remove listeners when the store/app is disposed.
+Use the same effective choice for a pre-mount root `data-theme`/`color-scheme`
+initializer and shared Django template styles so SPA, allauth, setup and other
+legacy pages do not disagree. Keep the server value as fallback when no
+device-local System selection exists. Test storage-disabled, first-visit,
+signed-out, cached, stale-server, print and OS-change cases.
+
+There is a migration ambiguity the spec does not decide: current
+`UserPreference.theme` values do not reveal whether Light was explicitly
+chosen or is only the old default. Recommended behavior is to preserve
+existing server Light/Dark values and make System the default for new or
+unset device preferences. If product intent is that all existing installations
+switch to System, that needs an explicit compatibility decision and browser
+review; do not silently overwrite a stored user selection. System is
+device-local until upstream provides a compatible server enum.
+
+Space theme, custom CSS, names, logos and navigation colors remain separate
+existing user-controlled settings. The new product palette is the fallback;
+do not overwrite space branding. Verify interaction between a space's custom
+stylesheet and both product themes, especially contrast and logo visibility.
+
+### Alternatives and maintenance
+
+| Option | Benefit | Cost and compatibility |
+|---|---|---|
+| Add System to the Django enum/API | Could follow a user across devices | Requires migration, serializer and generated-client changes absent upstream; rejected for this UI baseline |
+| Store only System locally and keep Light/Dark server-side | Uses existing storage/API; avoids unsupported values and migrations | System is per-device; legacy template initialization needs a shared early theme path |
+| Store all three modes only in device settings | Simple per-device state | Disconnects explicit Light/Dark from existing server preferences and can make legacy pages inconsistent; not recommended |
+| Derive theme only from OS | No setting UI or storage | Cannot represent explicit Light/Dark choices; does not meet the approved three-mode control |
 
 ## Existing integration points
 

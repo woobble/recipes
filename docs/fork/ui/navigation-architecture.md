@@ -39,28 +39,76 @@ has a direct superuser condition and the shell hides navigation when signed
 out, but most role-specific actions are determined by page/model metadata and
 the Django API. Backend permission checks must remain authoritative.
 
+## Approved shell and responsive target
+
+The v1.0 specification selects an expanded/collapsible desktop sidebar, a
+compact top bar, a mobile bottom navigation with secondary menu, global search,
+quick create/import, active-space selection and user profile. This is a
+presentation target for the existing `Tandoor.vue` shell and route system.
+
+| Viewport reference | Target shell |
+|---|---|
+| 360–599 px | Single-column reading layouts; bottom tabs for Discover, Recipes, Meal Planner and Shopping Lists; remaining entries through the existing secondary/overflow menu; safe-area padding |
+| 600–959 px | Two to three recipe columns when text remains legible; use an existing drawer or bottom navigation that preserves all routes |
+| 960–1279 px | Collapsible sidebar or 64–72 px rail; two to four recipe columns according to content width |
+| 1280 px and above | Expanded sidebar approximately 232–256 px and top bar approximately 64 px; three to five cards when content width supports them |
+
+Use Vuetify layout primitives and breakpoints before adding custom breakpoint
+logic. These are reference widths, not device detection rules. On desktop,
+group administration, database, food, unit and keyword management under
+secondary/expandable sections only if each existing route remains findable.
+Keep the top-bar actions accessible in tablet/mobile layouts; theme control
+belongs in the user menu.
+
 ## Integration strategy for future shell work
 
-The eventual shell should consume the existing route identities and navigation
-providers. It should not copy a fixed list into a separate app or hard-code
-only the entries visible in a design mockup. A future route should remain
-discoverable if it is registered by upstream or a plugin, including routes
-without a current core navigation row.
+The shell should consume existing route identities and navigation providers;
+it must not replace them with a fixed mockup-only list. The four mobile
+destinations map to existing routes: Discover `/`, Recipes
+`/advanced-search`, Meal Planner `/mealplan`, and Shopping Lists `/shopping`.
+The current three direct mobile tabs therefore need a fourth Recipes
+destination. Promote the existing search/library route into that visual
+navigation while retaining the current bottom-sheet destinations and every
+plugin `bottomNavigation` contribution.
 
-The source extension points to preserve are:
+The desktop sidebar should present core discovery, recipes, meal planning,
+shopping, cookbooks, and pantry/inventory, then preserve all additional
+upstream and plugin destinations. Use the existing labels and permission
+filters. The top bar should expose search, create/import, active space and
+profile; preserve alerts, setup flow, context menus and all existing action
+callbacks. The new shell is an adapter around these sources, not a second
+navigation model.
+
+Preserve these source contracts:
 
 1. Core named route identity and page props in `main.ts`.
 2. `TANDOOR_PLUGINS` route and settings-route registration.
-3. Plugin drawer, bottom-sheet and user-menu entries.
+3. Plugin drawer, bottom-sheet and user-menu entries, including callbacks.
 4. The `DatabasePage` and `SettingsPage` plugin component mounts.
 5. Authentication/setup redirect behavior in `Tandoor.vue`.
 6. User/space settings and role checks in pages and APIs.
 7. Print-mode suppression and space/user logo/color behavior.
+8. Mobile overflow, space switching reset/reload and accessible state for a
+   collapsed rail.
 
-The desktop sidebar, collapsed rail, tablet behavior, mobile bottom bar,
-secondary navigation, global search, create/import, space selector and user
-menu will need to be specified against the approved design document before
-implementation. Their future placement is not finalized here.
+## Explicit compatibility issues
+
+- The current shell hard-codes three direct mobile tabs; the approved design
+  requires four. Add Recipes by promoting the current library route and keep
+  its result filters, route/query parameters and mobile overflow behavior.
+- Plugin mobile entries currently flow through the secondary bottom sheet.
+  Keep that extension surface instead of trying to fit every plugin into four
+  fixed tabs.
+- Current admin/database/food/unit/keyword entries may be moved into a
+  secondary or expandable group, but their existing permission rules and
+  destinations remain unchanged. Navigation visibility is not authorization.
+- A plugin route with no navigation item must remain reachable through its
+  route or plugin UI; the shell must not infer that it is safe to remove.
+- Keep logo and navigation colors supplied by user/space preferences. The
+  product palette must not erase configured branding.
+- Search, import, admin, setup, account and public/share destinations cross
+  Vue and Django. Route changes need tests against both shell and server
+  entry points.
 
 ## Detecting upstream additions
 

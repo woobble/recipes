@@ -5,25 +5,26 @@ components, and the regression evidence used before any visual work. The
 baseline is `dev/modern-ui` at `035dee3c3812b64392b699f3eaf0b3c486259e64`,
 based on upstream release `2.7.12` (`53a109d37087ebc96d10cb2dbcb05b62b338cd30`).
 
-The design specification is an input to this work. Its approved source file
-`Tandoor-UI-Design-Specification-v1.0.md` was not present in the workspace at
-the start of the audit. [The specification path](design-specification.md)
-contains only an intake marker until the user supplies that document; it does
-not reconstruct or replace the approved content. Visual and interaction
-decisions remain open.
+The approved source `Tandoor-UI-Design-Specification-v1.0.md` is preserved
+verbatim in [design-specification.md](design-specification.md). Its SHA-256 is
+`1af292abc6ba4012a11ce23b66fc87dea838315712f22c8de56a1777bd7e5bb3`.
+Architecture, theme, navigation, feature parity and implementation sequence
+are aligned to that v1.0 reference. The product name and final logo artwork
+remain intentionally unselected.
 
 ## Documents
 
 - [Frontend architecture](frontend-architecture.md) records the current
-  runtime, entry points, generated clients and high-risk integration seams.
+  runtime, entry points, generated clients, approved architecture decisions
+  and high-risk integration seams.
 - [Route inventory](route-inventory.json) is machine-readable and includes
   Vue routes, route guards, page data sources and Django/legacy surfaces.
 - [Component inventory](component-inventory.json) lists the tracked Vue
   components and verified contracts for shared components.
 - [Feature parity matrix](feature-parity-matrix.md) records the behavior that
   the eventual redesign must preserve.
-- [Appearance architecture](appearance-architecture.md) describes the
-  current theme and preference system and the choices still awaiting the spec.
+- [Appearance architecture](appearance-architecture.md) maps the approved
+  semantic tokens and Light/Dark/System behavior to current theme settings.
 - [Navigation architecture](navigation-architecture.md) records the current
   shell and plugin extension points.
 - [Upstream compatibility](upstream-compatibility.md) identifies likely
@@ -36,9 +37,8 @@ decisions remain open.
   and browser measurements.
 - [License and attribution](license-and-attribution.md) records current
   notices and integration points.
-- [Implementation roadmap](implementation-roadmap.md) is the staged plan for
-  later work; design-dependent phase assignments are pending the approved
-  specification.
+- [Implementation roadmap](implementation-roadmap.md) translates the
+  approved specification into staged implementation and parity gates.
 
 The audit does not change application UI or business logic. It does not
 promote this branch to `main` or publish an image.

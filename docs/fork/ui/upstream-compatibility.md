@@ -1,5 +1,20 @@
 # Upstream compatibility strategy
 
+## Approved presentation contract
+
+The design source is [v1.0](design-specification.md), SHA-256
+`1af292abc6ba4012a11ce23b66fc87dea838315712f22c8de56a1777bd7e5bb3`.
+It requires a complete visual and UX modernization while keeping all
+upstream functions, permissions, plugin and integration behavior. The
+presentation target includes Light/Dark/System, a responsive dynamic shell,
+discovery/library modes, recipe detail/editor flows, planning/shopping and
+cross-cutting states. No product name or final logo art is selected.
+
+This specification changes presentation expectations, not upstream
+interfaces. A fork implementation must not adapt its architecture by
+replacing route definitions, data stores, generated clients, API behavior,
+permission rules or plugin contracts.
+
 ## Baseline and source of truth
 
 The audit compares fork branch `dev/modern-ui` at
@@ -21,10 +36,12 @@ screenshots after every upstream integration.
 Keep Vue 3, Vuetify 3, TypeScript, Pinia, Vue Router, Vue I18n, generated
 OpenAPI clients and Django. Keep stores and route identities intact. Use
 existing shared components and Vuetify configuration for visual changes
-before adapting individual upstream pages. Put new fork-owned reusable
-presentation code in a small isolated module only after the approved design
-specification has been imported; the concrete module shape is still pending
-that input.
+before adapting individual upstream pages. The recommended fork-owned
+presentation module is `vue3/src/modern-ui/` with `theme/`, `styles/`,
+`components/`, `layouts/`, `composables/` and `assets/`. It remains inside the
+current application and imports no separate runtime or domain layer. See
+[frontend architecture](frontend-architecture.md) for alternatives and
+tradeoffs.
 
 Do not fork a second application, copy whole upstream pages, change generated
 clients by hand, or reproduce plugin-provided route/nav entries in a fixed
@@ -87,10 +104,43 @@ reachable.
 - Review theme, plugin, service worker, dependency and Django-template
   changes separately because they cross frontend/server boundaries.
 
+## Design-specific compatibility checks
+
+- `vue3/src/vuetify.ts` is a high-conflict seam. Reapply the approved
+  semantic tokens and component defaults onto upstream's current theme
+  definitions, preserving Tandoor status/action aliases and checking every
+  foreground/background state.
+- `DeviceSettings.search_viewMode` currently stores `grid` or `table`; the
+  target adds comfortable grid, compact grid and list. Normalize existing
+  values on the client and keep the preference device-local; do not touch API
+  schema or search behavior.
+- The current phone shell shows three direct tabs. The approved target has
+  Discover, Recipes, Meal Planner and Shopping Lists. Promote the existing
+  `/advanced-search` route while retaining plugin contributions and all
+  secondary navigation.
+- The target's mobile meal-plan agenda is conditional. Preserve the existing
+  calendar and all actions until browser tests establish that any agenda
+  exposes equivalent behavior.
+- The discovery feature card must come from existing results/metadata. Do not
+  add a recommender or fabricated recipe statistics while reconciling
+  upstream `StartPage` changes; keep create/import empty-state actions and
+  product-tour hooks.
+- System theme is local because the upstream preference enum has only
+  Light/Dark. Keep the unsupported value out of generated clients and review
+  `tandoor.html`, `base.html`, user settings and space branding as one
+  boundary. A clean merge cannot establish first-paint or legacy-template
+  theme parity.
+- Keep new routes from upstream and deployment plugins discoverable even if
+  absent from design screens. The design is not a reduced route allowlist.
+
 ## Remaining limits
 
-The approved design specification was not present in the workspace. The
-visual module boundaries, final theme mapping and page-phase order remain
-open. The audit and test fixture do not include a deployment's ignored plugin
-modules or a dedicated OIDC provider. These items must be supplied or tested
-before claiming complete parity.
+The v1.0 specification is imported and its structural/token requirements are
+mapped in the architecture, appearance, navigation, parity and roadmap
+documents. Final product name and logo art intentionally remain unresolved.
+The audit and fixture do not include a deployment's ignored plugin modules or
+a dedicated Pocket ID/OIDC provider. The interaction between an existing
+server Light/Dark choice and the new System default also needs an explicit
+upgrade policy. Full route, role, print, offline, localization and mobile
+calendar parity remains implementation/test work; this baseline does not
+claim those behaviors have been redesigned or verified.
