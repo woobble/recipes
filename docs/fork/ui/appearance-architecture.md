@@ -99,9 +99,12 @@ boundaries still require browser measurement.
 Typography and geometry should be represented as semantic tokens and
 component defaults, not page-by-page values: Inter with a system sans-serif
 fallback; body 14–16 px, reading text 16 px, instructions 16–18 px; headings
-28–32 px / 20–24 px; line-height about 1.5; spacing 4–64 px; card, control and
-dialog radii 12/8/16 px. The approved 44 × 44 px frequent-action target,
-4:3 card imagery and 150–250 ms motion are targets to validate in the browser.
+28–32 px / 20–24 px; line-height about 1.5; sentence-case labels; numeric
+nutrition values with tabular figures; long translated text should wrap and
+remain discoverable. Use spacing steps 4, 8, 12, 16, 20, 24, 32, 40, 48 and
+64 px; card, control and dialog radii 12/8/16 px. The approved 44 × 44 px
+frequent-action target, 4:3 card imagery and 150–250 ms motion are targets to
+validate in the browser.
 
 ## Preference storage and startup recommendation
 

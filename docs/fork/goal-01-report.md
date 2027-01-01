@@ -2,31 +2,28 @@
 
 ## Status
 
-Goal 01 is **not complete**. The requested source
-`Tandoor-UI-Design-Specification-v1.0.md` was not present in the repository,
-`/tmp` or the checked Downloads directory. Its exact approved content cannot
-be imported until the user supplies it. The intake marker in
-`docs/fork/ui/design-specification.md` is not a substitute. Design-dependent
-decisions, final architecture approval and protected integration remain
-blocked on that document.
+The approved specification is imported verbatim and the design-dependent
+architecture review is complete. No product UI, frontend business logic or
+backend behavior was changed. This report is prepared for protected
+integration through PR [#25](https://github.com/woobble/recipes/pull/25),
+targeting `dev/modern-ui`. That PR must pass the final head's required checks
+before it is marked ready and merged. `main` remains unchanged.
 
-No product UI, frontend business logic or backend behavior was changed. The
-local branch has not been merged into `dev/modern-ui` or `main`; `main`
-remains at its verified starting head. Draft PR [#25](https://github.com/woobble/recipes/pull/25)
-targets `dev/modern-ui`. It stays draft and unmerged until the approved
-specification is supplied and the remaining report review is complete.
+The source attachment and committed copy have the same SHA-256:
+`1af292abc6ba4012a11ce23b66fc87dea838315712f22c8de56a1777bd7e5bb3`.
 
 ## Exact repository state
 
-Audit date: 2026-12-31 UTC.
+Baseline audit date: 2026-12-31 UTC. Design-spec reconciliation and final
+repository verification: 2027-01-01 UTC.
 
-| Ref | Starting/current SHA | State |
+| Ref | Verified baseline SHA | State at report preparation |
 |---|---|---|
-| `main` / `origin/main` | `c67abc92375e462d31b901f45df1be21604897cb` | Unchanged by Goal 01 |
-| `dev/modern-ui` / `origin/dev/modern-ui` | `035dee3c3812b64392b699f3eaf0b3c486259e64` | Unchanged by Goal 01 |
-| `feature/goal-01-frontend-baseline` | Started at `035dee3c3812b64392b699f3eaf0b3c486259e64` | Goal work; commits are recorded in Git history |
+| `main` / `origin/main` | `c67abc92375e462d31b901f45df1be21604897cb` | Protected production branch; Goal 01 PR does not target it |
+| `dev/modern-ui` / `origin/dev/modern-ui` | `035dee3c3812b64392b699f3eaf0b3c486259e64` | Protected PR #25 base before merge |
+| `feature/goal-01-frontend-baseline` | Started at `035dee3c3812b64392b699f3eaf0b3c486259e64` | Contains the signed Goal 01 commits; final pushed head is recorded in PR #25 |
 | `upstream/develop` | `5fe79d43ff61c7d7e1ba6bea66ebf6e9a2dbc924` | Read-only compatibility comparison |
-| Upstream stable release `2.7.12` | tag commit `53a109d37087ebc96d10cb2dbcb05b62b338cd30` | Latest listed stable release at audit |
+| Upstream stable release `2.7.12` | tag commit `53a109d37087ebc96d10cb2dbcb05b62b338cd30` | Latest non-prerelease release at verification |
 
 `origin` is `https://github.com/woobble/recipes.git`; `upstream` is
 `https://github.com/TandoorRecipes/recipes.git` with its push URL disabled.
@@ -58,7 +55,8 @@ the entire product.
 
 The route inventory records route identity/path/source/layout, navigation,
 authentication and permission behavior, feature/preferences, API methods,
-stores, shared components, responsive notes, coverage and phase placeholder.
+stores, shared components, responsive notes, coverage and assigned
+modernization phases for all 40 route records.
 The component inventory classifies the complete Vue component set and gives
 verified props/events/slots, dependencies, consumers and risk notes for major
 shared components. The feature-parity matrix covers the existing application
@@ -74,17 +72,34 @@ surface: Vuetify theme, semantic tokens, component defaults, shared component
 presentation, isolated reusable presentation components, minimal page
 adaptations and indispensable functional changes.
 
-The exact `modern-ui/` module shape and token map were not finalized because
-the approved design specification is missing. Theme state currently spans
-Vuetify, local-storage cache, server user preferences, space branding, the
-Django SPA template and older Django templates. The upstream preference enum
-does not support `System`; device-local storage is a candidate if the spec
-allows it, but no implementation decision was made.
+The approved reference is preserved in
+[design-specification.md](ui/design-specification.md). Recommend a small
+`vue3/src/modern-ui/` presentation-only module with `theme`, `styles`,
+`components`, `layouts`, `composables` and `assets`; keep pages, routes, stores,
+generated clients and domain logic in upstream locations. Vuetify theme
+definitions and component defaults take priority, followed by scoped shared
+styles and minimal page adaptation. Do not copy upstream pages or add a
+second runtime.
 
-The app shell must keep its existing core and plugin navigation providers,
-route registrations, setup/auth redirects, user and space menus, print mode,
-create/import and global search actions. Navigation visibility is not
-authorization; API and page permission behavior remains authoritative.
+The appearance architecture maps the spec's sage semantic palette and
+typography to Vuetify/CSS tokens. Keep server-supported Light/Dark values;
+store System in existing device settings, resolve it from the OS and
+initialize Vue and legacy templates consistently. Existing Tandoor and
+space-specific branding remain intact. Existing `grid`/`table` search view
+values need a client-side normalization to comfortable/list, plus a compact
+mode. Existing mobile navigation has three direct tabs; the approved target
+has four. The mobile meal-plan agenda remains conditional on proving full
+calendar action parity. Product name and final logo artwork remain
+unselected. These compatibility decisions and risks are documented in the
+appearance, navigation, parity and roadmap files.
+
+The responsive target uses Vuetify-native breakpoints: expanded/collapsible
+desktop sidebar, compact top bar, and Discover, Recipes, Meal Planner and
+Shopping Lists as phone destinations, with all remaining upstream/plugin
+entries in secondary navigation. Keep existing navigation providers, named
+routes, redirects, user/space actions, print suppression, search and
+create/import. Navigation visibility is not authorization; API/page
+permissions remain authoritative.
 
 Upstream `develop` differs from the fork in 31 frontend files at the audited
 SHA. High-overlap areas are the shell/navigation, `StartPage`, `DatabasePage`,
@@ -150,47 +165,65 @@ The Goal 00c report remains the source for the dependency advisory state: no
 applicable critical or high issue remained after that remediation; moderate
 and low Workbox `glob`/`minimatch` build-tool alerts and the non-applicable
 Bleach/Pillow advisory paths remain documented. This audit changed no runtime
-or frontend dependencies. The repository retains AGPLv3, Commons Clause and
-third-party notices. The running app has no obvious legal/about entry or
-exact source revision link; distribution/source-link placement and font/logo
-licenses need later review. This is not a legal compliance opinion.
+or frontend dependencies. The repository retains AGPLv3, Commons Clause,
+copyright/warranty notices and third-party licenses. The design specification
+requires accessible legal/about information in the running UI, exact
+revision-specific corresponding-source access, visible unofficial-fork and
+upstream attribution, and complete source access from any image distribution
+location. These are documented future integration requirements; this baseline
+does not change product UI or publish images. Inter file provenance/license,
+logo/icon/photo rights, trademark clearance and the Commons Clause/AGPL
+interpretation remain matters for later verification and qualified legal
+review. This is not a legal compliance opinion.
 
 ## Commits, PR and CI
 
-The architecture/inventory commit is
-`b861bed2a07a69f89a4f5bb52c79affe7ca4e1d3`; the browser harness commit is
-`13fea469bf42da33af5e5d9fc170ebf60408d204`; and the deterministic loading
-capture update is `98c6db8b760cef292bf804e11f3138aafb9915fb`. All three were
-verified as SSH-signed with the existing
-local signing configuration. The draft PR is
-[#25](https://github.com/woobble/recipes/pull/25), base
-`dev/modern-ui`, head `feature/goal-01-frontend-baseline`. Its `application`,
-`docker` and `workflow-validation` checks were triggered in Fork CI workflow
-runs `53038910091` (push) and `53038962143` (pull request) at head
-`13fea469bf42da33af5e5d9fc170ebf60408d204`; all three required checks passed
-in both runs. The 74-screenshot visual capture passed locally at the updated
-test head. At pushed head `8e47f51bc`, all required checks also passed on push
-run `53040811808` and PR run `53040818491`: `application`, `docker`, and
-`workflow-validation` succeeded in both. The Docker job built without
-publishing. No permanent-branch integration has occurred. The specification
-commit and final integration cannot be completed until the user provides the
-authoritative source document.
+Signed commits on this branch:
 
-## Remaining blockers and next scope
+- `b861bed2a07a69f89a4f5bb52c79affe7ca4e1d3` — architecture and initial
+  inventory.
+- `13fea469bf42da33af5e5d9fc170ebf60408d204` — isolated browser harness.
+- `98c6db8b760cef292bf804e11f3138aafb9915fb` — deterministic loading-state
+  capture.
+- `8e47f51bce5f174450484003d1a4fe6a12f04475` — baseline report and artifacts.
+- `e63ebf51cbe437dc4330d8470d9e166dbc48823e` — previous CI result record.
+- `e26f2ec16ba4389e33ddf546f3e94aae7b7e9fc5` — verbatim design spec.
+- `d39d74469f83bb17ccb79ef82bc00399c6444e42` — design-dependent architecture
+  reconciliation.
 
-Goal 01 cannot be closed while the approved specification is missing. After
-it is supplied:
+Each local commit is SSH-signed with the configured ED25519 key and was
+verified by `git verify-commit`. PR [#25](https://github.com/woobble/recipes/pull/25)
+targets `dev/modern-ui`; it is the existing protected integration vehicle.
+At pushed head `e63ebf51cbe437dc4330d8470d9e166dbc48823e`, `application`,
+`docker` and `workflow-validation` passed in push run `53041359727` and PR
+run `53041366569`. The Docker job did not publish an image. The design-spec
+and architecture commits are newer and require their own final head checks
+before marking the PR ready and merging. Their final run IDs and outcomes are
+reported in the final user-facing completion report.
 
-1. Import it verbatim, record source/checksum and confirm the design
-   specification commit is signed.
-2. Resolve remaining design-dependent architecture boundaries and update the
-   roadmap without selecting the unchosen product name or logo.
-3. Add a dedicated disposable Pocket ID OIDC provider and rerun browser
-   authentication smoke checks when that fixture is available.
-4. Push the completed temporary branch, open/finish a protected PR to
-   `dev/modern-ui`, require `application`, `docker` and
-   `workflow-validation`, then verify the merged SHA. Leave `main` unchanged.
+## Remaining limitations and Goal 02 recommendation
 
-The next implementation goal should begin with the shared theme/token layer
-and application-shell boundary only after Goal 01 is complete. It should not
-begin automatically from this report.
+- A dedicated disposable Pocket ID OIDC provider is not available; SSO
+  redirect/callback behavior is not covered by the browser baseline.
+- No PostgreSQL service was available; 18 explicitly PostgreSQL-only tests
+  remain skipped.
+- No deployment plugin modules are tracked because `vue3/src/plugins` is
+  ignored. Runtime plugin contributions need a deployment fixture.
+- Service workers were blocked during Playwright runs; PWA/offline/update
+  lifecycle is not exercised.
+- The baseline has 1,166 `vue-tsc` diagnostics in 94 files and serious axe
+  contrast/name/label/ARIA/heading findings. No conformance is claimed.
+- The phone meal-plan agenda must remain conditional on full calendar action
+  parity. Existing stored `TANDOOR` does not reveal whether Light was an
+  explicit choice or a default; a System migration interpretation remains
+  open.
+- Product name/logo artwork, font asset provenance, trademark clearance and
+  the eventual corresponding-source URL remain unresolved by design or
+  deployment context.
+
+Goal 02 should start with the shared theme/token and appearance foundation:
+Vuetify mapping, Inter licensing, Light/Dark/System persistence and startup,
+legacy-template agreement and representative responsive/contrast checks.
+Keep shell integration minimal and preserve all current navigation
+providers. Leave full route/page modernization to later phases. Goal 02 is
+not started by this report.

@@ -60,13 +60,18 @@ Reorder the home presentation to the approved discovery sequence using
 existing recipe results and metadata. A featured recipe is selected from
 existing discoverable results; do not add a recommendation service or
 fabricate rating, time, effort or dietary data. Keep empty-state create/import
-actions, tours and optional meal-plan preview.
+actions, tours and optional meal-plan preview. Use a content width up to about
+1440 px for discovery and recipe browsing, avoid oversized margins, and keep
+the featured image from overwhelming the phone layout. Use actual recipe
+photos and an original neutral placeholder when no image exists.
 
 Add comfortable grid (default), compact grid and list to the existing search
 page. All views use the same search result set, filters, permissions and API
 calls. Normalize old device values (`grid` to comfortable and `table` to
 list), and persist the new display preference per device. Test long names,
 missing images, filters, private/external markers and menus without hover.
+Use the approved subtle card borders and minimal shadows; keep metadata
+truthful and omit unavailable values.
 
 ## Phase 4: recipe detail, cooking, editor and import
 
