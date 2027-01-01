@@ -188,7 +188,10 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          context: git
+          # The checkout is pinned to source_sha and is detached. Use the
+          # triggering integration branch from the GitHub event for ref
+          # metadata instead of asking the action to infer it from Git.
+          context: workflow
           images: ghcr.io/woobble/recipes
           flavor: |
             latest=false
