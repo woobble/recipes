@@ -85,11 +85,12 @@ were changed.
 
 PR [#27](https://github.com/woobble/recipes/pull/27) is open and clean against
 `dev/modern-ui`; it has not been merged. On the initial signed P01 head
-`3da450963a8bbbbe2da577f1abdbdeb26cc92d56`, all required checks passed in both
-the feature-branch push run [53168962329](https://github.com/woobble/recipes/actions/runs/53168962329)
-and PR run [53168996970](https://github.com/woobble/recipes/actions/runs/53168996970):
-`application`, `docker`, and `workflow-validation`. The report-only follow-up
-commit is being checked separately.
+`3da450963a8bbbbe2da577f1abdbdeb26cc92d56`, and again on the final report
+update head `e9056975ac57986db97954caaab64983934eeffd`, all required checks
+passed in both push and PR runs. The final-head runs are
+[53169553502](https://github.com/woobble/recipes/actions/runs/53169553502)
+and [53169559927](https://github.com/woobble/recipes/actions/runs/53169559927);
+each passed `application`, `docker`, and `workflow-validation`.
 
 The post-merge publishing run, actual image digest, registry metadata,
 two-architecture pull, running-app checks, Caddy/OIDC smoke checks, and
